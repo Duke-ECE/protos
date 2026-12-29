@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	WorkspaceLifecycleService_BindSessionWorkspace_FullMethodName         = "/sandbox.v3.WorkspaceLifecycleService/BindSessionWorkspace"
 	WorkspaceLifecycleService_ListOwnedWorkspaces_FullMethodName          = "/sandbox.v3.WorkspaceLifecycleService/ListOwnedWorkspaces"
+	WorkspaceLifecycleService_ListOwnedSandboxes_FullMethodName           = "/sandbox.v3.WorkspaceLifecycleService/ListOwnedSandboxes"
 	WorkspaceLifecycleService_GetWorkspace_FullMethodName                 = "/sandbox.v3.WorkspaceLifecycleService/GetWorkspace"
 	WorkspaceLifecycleService_RequestWorkspaceAction_FullMethodName       = "/sandbox.v3.WorkspaceLifecycleService/RequestWorkspaceAction"
 	WorkspaceLifecycleService_GetWorkspaceOperation_FullMethodName        = "/sandbox.v3.WorkspaceLifecycleService/GetWorkspaceOperation"
@@ -42,7 +43,8 @@ const (
 // Opt-in durable lifecycle. The legacy SessionSandboxService is unchanged.
 // Only authenticated internal callers may use this service. The gateway derives
 // owner/actor identity from authentication and checks session ownership, ended
-// status and administrator privileges; IDs below are NOT authorization tokens.
+// status, and (for operator-only RPCs) administrator privileges; IDs below are
+// NOT authorization tokens.
 // The manager also validates persisted ownership, closed admission, revisions,
 // leases, quotas and deployment safety caps. Deployment scope is server-owned.
 type WorkspaceLifecycleServiceClient interface {
@@ -52,6 +54,10 @@ type WorkspaceLifecycleServiceClient interface {
 	// Gateway-only account-scoped workspace picker, including for a new chat
 	// that does not yet have a session ID.
 	ListOwnedWorkspaces(ctx context.Context, in *ListOwnedWorkspacesRequest, opts ...grpc.CallOption) (*ListOwnedWorkspacesResponse, error)
+	// Gateway-only owner-scoped sandbox usage. The gateway derives owner_id from
+	// authentication and returns only that owner's data; this is not a
+	// deployment-wide administrator inventory.
+	ListOwnedSandboxes(ctx context.Context, in *ListOwnedSandboxesRequest, opts ...grpc.CallOption) (*ListOwnedSandboxesResponse, error)
 	GetWorkspace(ctx context.Context, in *GetWorkspaceRequest, opts ...grpc.CallOption) (*GetWorkspaceResponse, error)
 	RequestWorkspaceAction(ctx context.Context, in *RequestWorkspaceActionRequest, opts ...grpc.CallOption) (*RequestWorkspaceActionResponse, error)
 	GetWorkspaceOperation(ctx context.Context, in *GetWorkspaceOperationRequest, opts ...grpc.CallOption) (*GetWorkspaceOperationResponse, error)
@@ -59,10 +65,12 @@ type WorkspaceLifecycleServiceClient interface {
 	RenewWorkspaceTask(ctx context.Context, in *RenewWorkspaceTaskRequest, opts ...grpc.CallOption) (*RenewWorkspaceTaskResponse, error)
 	EndWorkspaceTask(ctx context.Context, in *EndWorkspaceTaskRequest, opts ...grpc.CallOption) (*EndWorkspaceTaskResponse, error)
 	ExecuteWorkspaceTool(ctx context.Context, in *ExecuteWorkspaceToolRequest, opts ...grpc.CallOption) (*ExecuteWorkspaceToolResponse, error)
-	// Administrator-only RPCs; gateway verifies admin, manager authenticates the
-	// privileged caller. Runtime service credentials must not grant admin access.
+	// Gateway-only actor-scoped policy RPCs. The gateway passes the authenticated
+	// owner as actor_id; deployment-owned fields stay manager configuration.
 	GetWorkspacePolicy(ctx context.Context, in *GetWorkspacePolicyRequest, opts ...grpc.CallOption) (*GetWorkspacePolicyResponse, error)
 	UpdateWorkspacePolicy(ctx context.Context, in *UpdateWorkspacePolicyRequest, opts ...grpc.CallOption) (*UpdateWorkspacePolicyResponse, error)
+	// Operator-only RPCs; gateway verifies admin, manager authenticates the
+	// privileged caller. Runtime service credentials must not grant admin access.
 	ListWorkspacePolicyRevisions(ctx context.Context, in *ListWorkspacePolicyRevisionsRequest, opts ...grpc.CallOption) (*ListWorkspacePolicyRevisionsResponse, error)
 	RollbackWorkspacePolicy(ctx context.Context, in *RollbackWorkspacePolicyRequest, opts ...grpc.CallOption) (*RollbackWorkspacePolicyResponse, error)
 	ListWorkspaces(ctx context.Context, in *ListWorkspacesRequest, opts ...grpc.CallOption) (*ListWorkspacesResponse, error)
@@ -90,6 +98,16 @@ func (c *workspaceLifecycleServiceClient) ListOwnedWorkspaces(ctx context.Contex
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListOwnedWorkspacesResponse)
 	err := c.cc.Invoke(ctx, WorkspaceLifecycleService_ListOwnedWorkspaces_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workspaceLifecycleServiceClient) ListOwnedSandboxes(ctx context.Context, in *ListOwnedSandboxesRequest, opts ...grpc.CallOption) (*ListOwnedSandboxesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOwnedSandboxesResponse)
+	err := c.cc.Invoke(ctx, WorkspaceLifecycleService_ListOwnedSandboxes_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -223,7 +241,8 @@ func (c *workspaceLifecycleServiceClient) ListWorkspaces(ctx context.Context, in
 // Opt-in durable lifecycle. The legacy SessionSandboxService is unchanged.
 // Only authenticated internal callers may use this service. The gateway derives
 // owner/actor identity from authentication and checks session ownership, ended
-// status and administrator privileges; IDs below are NOT authorization tokens.
+// status, and (for operator-only RPCs) administrator privileges; IDs below are
+// NOT authorization tokens.
 // The manager also validates persisted ownership, closed admission, revisions,
 // leases, quotas and deployment safety caps. Deployment scope is server-owned.
 type WorkspaceLifecycleServiceServer interface {
@@ -233,6 +252,10 @@ type WorkspaceLifecycleServiceServer interface {
 	// Gateway-only account-scoped workspace picker, including for a new chat
 	// that does not yet have a session ID.
 	ListOwnedWorkspaces(context.Context, *ListOwnedWorkspacesRequest) (*ListOwnedWorkspacesResponse, error)
+	// Gateway-only owner-scoped sandbox usage. The gateway derives owner_id from
+	// authentication and returns only that owner's data; this is not a
+	// deployment-wide administrator inventory.
+	ListOwnedSandboxes(context.Context, *ListOwnedSandboxesRequest) (*ListOwnedSandboxesResponse, error)
 	GetWorkspace(context.Context, *GetWorkspaceRequest) (*GetWorkspaceResponse, error)
 	RequestWorkspaceAction(context.Context, *RequestWorkspaceActionRequest) (*RequestWorkspaceActionResponse, error)
 	GetWorkspaceOperation(context.Context, *GetWorkspaceOperationRequest) (*GetWorkspaceOperationResponse, error)
@@ -240,10 +263,12 @@ type WorkspaceLifecycleServiceServer interface {
 	RenewWorkspaceTask(context.Context, *RenewWorkspaceTaskRequest) (*RenewWorkspaceTaskResponse, error)
 	EndWorkspaceTask(context.Context, *EndWorkspaceTaskRequest) (*EndWorkspaceTaskResponse, error)
 	ExecuteWorkspaceTool(context.Context, *ExecuteWorkspaceToolRequest) (*ExecuteWorkspaceToolResponse, error)
-	// Administrator-only RPCs; gateway verifies admin, manager authenticates the
-	// privileged caller. Runtime service credentials must not grant admin access.
+	// Gateway-only actor-scoped policy RPCs. The gateway passes the authenticated
+	// owner as actor_id; deployment-owned fields stay manager configuration.
 	GetWorkspacePolicy(context.Context, *GetWorkspacePolicyRequest) (*GetWorkspacePolicyResponse, error)
 	UpdateWorkspacePolicy(context.Context, *UpdateWorkspacePolicyRequest) (*UpdateWorkspacePolicyResponse, error)
+	// Operator-only RPCs; gateway verifies admin, manager authenticates the
+	// privileged caller. Runtime service credentials must not grant admin access.
 	ListWorkspacePolicyRevisions(context.Context, *ListWorkspacePolicyRevisionsRequest) (*ListWorkspacePolicyRevisionsResponse, error)
 	RollbackWorkspacePolicy(context.Context, *RollbackWorkspacePolicyRequest) (*RollbackWorkspacePolicyResponse, error)
 	ListWorkspaces(context.Context, *ListWorkspacesRequest) (*ListWorkspacesResponse, error)
@@ -262,6 +287,9 @@ func (UnimplementedWorkspaceLifecycleServiceServer) BindSessionWorkspace(context
 }
 func (UnimplementedWorkspaceLifecycleServiceServer) ListOwnedWorkspaces(context.Context, *ListOwnedWorkspacesRequest) (*ListOwnedWorkspacesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListOwnedWorkspaces not implemented")
+}
+func (UnimplementedWorkspaceLifecycleServiceServer) ListOwnedSandboxes(context.Context, *ListOwnedSandboxesRequest) (*ListOwnedSandboxesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOwnedSandboxes not implemented")
 }
 func (UnimplementedWorkspaceLifecycleServiceServer) GetWorkspace(context.Context, *GetWorkspaceRequest) (*GetWorkspaceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetWorkspace not implemented")
@@ -353,6 +381,24 @@ func _WorkspaceLifecycleService_ListOwnedWorkspaces_Handler(srv interface{}, ctx
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(WorkspaceLifecycleServiceServer).ListOwnedWorkspaces(ctx, req.(*ListOwnedWorkspacesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkspaceLifecycleService_ListOwnedSandboxes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOwnedSandboxesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkspaceLifecycleServiceServer).ListOwnedSandboxes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkspaceLifecycleService_ListOwnedSandboxes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkspaceLifecycleServiceServer).ListOwnedSandboxes(ctx, req.(*ListOwnedSandboxesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -587,6 +633,10 @@ var WorkspaceLifecycleService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListOwnedWorkspaces",
 			Handler:    _WorkspaceLifecycleService_ListOwnedWorkspaces_Handler,
+		},
+		{
+			MethodName: "ListOwnedSandboxes",
+			Handler:    _WorkspaceLifecycleService_ListOwnedSandboxes_Handler,
 		},
 		{
 			MethodName: "GetWorkspace",
