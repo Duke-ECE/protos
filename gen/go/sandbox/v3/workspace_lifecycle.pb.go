@@ -1747,8 +1747,12 @@ type WorkspacePolicy struct {
 	IncompleteUploadRetentionHours int64                  `protobuf:"varint,25,opt,name=incomplete_upload_retention_hours,json=incompleteUploadRetentionHours,proto3" json:"incomplete_upload_retention_hours,omitempty"`
 	ReconcileIntervalSeconds       int64                  `protobuf:"varint,26,opt,name=reconcile_interval_seconds,json=reconcileIntervalSeconds,proto3" json:"reconcile_interval_seconds,omitempty"`
 	UiPollIntervalSeconds          int64                  `protobuf:"varint,27,opt,name=ui_poll_interval_seconds,json=uiPollIntervalSeconds,proto3" json:"ui_poll_interval_seconds,omitempty"`
-	unknownFields                  protoimpl.UnknownFields
-	sizeCache                      protoimpl.SizeCache
+	// Deployment-wide limit on retained instances, including creating and
+	// sleeping instances. Zero is unlimited. Omission in an update preserves
+	// the existing setting.
+	MaxAllocatedInstances *int64 `protobuf:"varint,28,opt,name=max_allocated_instances,json=maxAllocatedInstances,proto3,oneof" json:"max_allocated_instances,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *WorkspacePolicy) Reset() {
@@ -1966,6 +1970,13 @@ func (x *WorkspacePolicy) GetReconcileIntervalSeconds() int64 {
 func (x *WorkspacePolicy) GetUiPollIntervalSeconds() int64 {
 	if x != nil {
 		return x.UiPollIntervalSeconds
+	}
+	return 0
+}
+
+func (x *WorkspacePolicy) GetMaxAllocatedInstances() int64 {
+	if x != nil && x.MaxAllocatedInstances != nil {
+		return *x.MaxAllocatedInstances
 	}
 	return 0
 }
@@ -2930,7 +2941,7 @@ const file_sandbox_v3_workspace_lifecycle_proto_rawDesc = "" +
 	"\texit_code\x18\x01 \x01(\x05R\bexitCode\x12\x16\n" +
 	"\x06stdout\x18\x02 \x01(\tR\x06stdout\x12\x16\n" +
 	"\x06stderr\x18\x03 \x01(\tR\x06stderr\x12\x1c\n" +
-	"\ttruncated\x18\x04 \x01(\bR\ttruncated\"\xa2\f\n" +
+	"\ttruncated\x18\x04 \x01(\bR\ttruncated\"\xfb\f\n" +
 	"\x0fWorkspacePolicy\x12,\n" +
 	"\x12idle_pause_enabled\x18\x01 \x01(\bR\x10idlePauseEnabled\x120\n" +
 	"\x14idle_timeout_seconds\x18\x02 \x01(\x03R\x12idleTimeoutSeconds\x126\n" +
@@ -2959,7 +2970,9 @@ const file_sandbox_v3_workspace_lifecycle_proto_rawDesc = "" +
 	"\x18workspace_retention_days\x18\x18 \x01(\x03R\x16workspaceRetentionDays\x12I\n" +
 	"!incomplete_upload_retention_hours\x18\x19 \x01(\x03R\x1eincompleteUploadRetentionHours\x12<\n" +
 	"\x1areconcile_interval_seconds\x18\x1a \x01(\x03R\x18reconcileIntervalSeconds\x127\n" +
-	"\x18ui_poll_interval_seconds\x18\x1b \x01(\x03R\x15uiPollIntervalSeconds\"\xfb\x01\n" +
+	"\x18ui_poll_interval_seconds\x18\x1b \x01(\x03R\x15uiPollIntervalSeconds\x12;\n" +
+	"\x17max_allocated_instances\x18\x1c \x01(\x03H\x00R\x15maxAllocatedInstances\x88\x01\x01B\x1a\n" +
+	"\x18_max_allocated_instances\"\xfb\x01\n" +
 	"\x17WorkspacePolicyRevision\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\x03R\brevision\x123\n" +
 	"\x06policy\x18\x02 \x01(\v2\x1b.sandbox.v3.WorkspacePolicyR\x06policy\x12\x19\n" +
@@ -3236,6 +3249,7 @@ func file_sandbox_v3_workspace_lifecycle_proto_init() {
 		(*ExecuteWorkspaceToolRequest_Edit)(nil),
 		(*ExecuteWorkspaceToolRequest_Bash)(nil),
 	}
+	file_sandbox_v3_workspace_lifecycle_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
