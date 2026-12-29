@@ -254,6 +254,10 @@ message WorkspacePolicy {
   int64 incomplete_upload_retention_hours = 25;
   int64 reconcile_interval_seconds = 26;
   int64 ui_poll_interval_seconds = 27;
+  // Deployment-wide limit on retained instances, including creating and
+  // sleeping instances. Zero is unlimited. Omission in an update preserves
+  // the existing setting.
+  optional int64 max_allocated_instances = 28;
 }
 message WorkspacePolicyRevision {
   int64 revision = 1;

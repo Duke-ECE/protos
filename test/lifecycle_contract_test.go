@@ -104,6 +104,7 @@ func TestPolicyCatalogIsTyped(t *testing.T) {
 		"max_workspace_bytes", "max_file_bytes", "max_workspace_files", "archive_exclude_patterns",
 		"archive_versions_to_keep", "workspace_auto_delete_enabled", "workspace_retention_days",
 		"incomplete_upload_retention_hours", "reconcile_interval_seconds", "ui_poll_interval_seconds",
+		"max_allocated_instances",
 	}
 	for i, name := range fields {
 		f := m.Fields().ByName(protoreflect.Name(name))
@@ -122,6 +123,9 @@ func TestPolicyCatalogIsTyped(t *testing.T) {
 		}
 		if f.Kind() != kind || int(f.Number()) != i+1 {
 			t.Errorf("changed wire type/tag for %s", name)
+		}
+		if name == "max_allocated_instances" && !f.HasOptionalKeyword() {
+			t.Error("capacity policy must distinguish unlimited zero from an omitted setting")
 		}
 	}
 }
