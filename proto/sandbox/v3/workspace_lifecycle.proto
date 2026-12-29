@@ -14,6 +14,12 @@ option go_package = "github.com/Duke-ECE/protos/gen/go/sandbox/v3;v3";
 // The manager also validates persisted ownership, closed admission, revisions,
 // leases, quotas and deployment safety caps. Deployment scope is server-owned.
 service WorkspaceLifecycleService {
+  // Gateway-only. The caller verifies ownership of the durable session and
+  // derives owner_id from authentication before binding.
+  rpc BindSessionWorkspace(BindSessionWorkspaceRequest) returns (BindSessionWorkspaceResponse);
+  // Gateway-only account-scoped workspace picker, including for a new chat
+  // that does not yet have a session ID.
+  rpc ListOwnedWorkspaces(ListOwnedWorkspacesRequest) returns (ListOwnedWorkspacesResponse);
   rpc GetWorkspace(GetWorkspaceRequest) returns (GetWorkspaceResponse);
   rpc RequestWorkspaceAction(RequestWorkspaceActionRequest) returns (RequestWorkspaceActionResponse);
   rpc GetWorkspaceOperation(GetWorkspaceOperationRequest) returns (GetWorkspaceOperationResponse);
@@ -33,6 +39,36 @@ service WorkspaceLifecycleService {
 message WorkspaceScope {
   string session_id = 1;
   string owner_id = 2;
+}
+
+// Binds a fresh session to an existing workspace of the same owner, or
+// allocates a durable workspace identity if workspace_id is omitted. It does
+// not start compute. An identical retry returns the original binding. An
+// existing binding cannot be reassigned through this RPC.
+message BindSessionWorkspaceRequest {
+  WorkspaceScope scope = 1;
+  string workspace_id = 2;
+}
+
+message BindSessionWorkspaceResponse {
+  string workspace_id = 1;
+}
+
+message ListOwnedWorkspacesRequest {
+  string owner_id = 1;
+  int32 page_size = 2;
+  string page_token = 3; // opaque, scoped to this owner and deployment
+}
+
+message OwnedWorkspace {
+  string workspace_id = 1;
+  string title = 2;
+  google.protobuf.Timestamp last_activity_at = 3;
+}
+
+message ListOwnedWorkspacesResponse {
+  repeated OwnedWorkspace workspaces = 1;
+  string next_page_token = 2;
 }
 
 enum WorkspacePhase {
@@ -82,6 +118,7 @@ message WorkspaceView {
   string error_code = 14; // stable sanitized application code, no cloud body
   bool admission_closed = 15; // terminal for ended sessions
   WorkspacePolicy effective_policy = 16;
+  string workspace_id = 17; // independent ID, absent before workspace creation
 }
 
 message GetWorkspaceRequest { WorkspaceScope scope = 1; }
@@ -93,8 +130,9 @@ enum WorkspaceAction {
   WORKSPACE_ACTION_RESUME = 2;
   WORKSPACE_ACTION_SAVE = 3;
   WORKSPACE_ACTION_RELEASE = 4;
-  // Close admission durably before scheduling save/release. Retry after durable
-  // session end is permitted; new task admission is not. No forced data loss.
+  // Close admission for the requesting session. Shared workspaces remain
+  // available to other bindings. A private workspace may schedule save/release
+  // after its tasks drain. Retry after durable session end is permitted.
   WORKSPACE_ACTION_END_SESSION = 5;
 }
 

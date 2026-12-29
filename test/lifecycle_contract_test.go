@@ -15,6 +15,7 @@ func TestLifecycleContract(t *testing.T) {
 	}
 	s := d.(protoreflect.ServiceDescriptor)
 	for _, method := range []string{
+		"BindSessionWorkspace", "ListOwnedWorkspaces",
 		"GetWorkspace", "RequestWorkspaceAction", "GetWorkspaceOperation",
 		"BeginWorkspaceTask", "RenewWorkspaceTask", "EndWorkspaceTask", "ExecuteWorkspaceTool",
 		"GetWorkspacePolicy", "UpdateWorkspacePolicy", "ListWorkspacePolicyRevisions",
@@ -23,6 +24,28 @@ func TestLifecycleContract(t *testing.T) {
 		if s.Methods().ByName(protoreflect.Name(method)) == nil {
 			t.Errorf("missing RPC %s", method)
 		}
+	}
+}
+
+func TestIndependentWorkspaceIdentity(t *testing.T) {
+	for message, fields := range map[string][]string{
+		"WorkspaceView":                {"workspace_id"},
+		"BindSessionWorkspaceRequest":  {"scope", "workspace_id"},
+		"BindSessionWorkspaceResponse": {"workspace_id"},
+		"ListOwnedWorkspacesRequest":   {"owner_id", "page_size", "page_token"},
+		"OwnedWorkspace":               {"workspace_id", "title"},
+	} {
+		t.Run(message, func(t *testing.T) {
+			descriptor, err := protoregistry.GlobalFiles.FindDescriptorByName(protoreflect.FullName("sandbox.v3." + message))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, field := range fields {
+				if descriptor.(protoreflect.MessageDescriptor).Fields().ByName(protoreflect.Name(field)) == nil {
+					t.Errorf("missing %s", field)
+				}
+			}
+		})
 	}
 }
 

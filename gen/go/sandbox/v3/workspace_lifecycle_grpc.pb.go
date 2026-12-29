@@ -19,6 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	WorkspaceLifecycleService_BindSessionWorkspace_FullMethodName         = "/sandbox.v3.WorkspaceLifecycleService/BindSessionWorkspace"
+	WorkspaceLifecycleService_ListOwnedWorkspaces_FullMethodName          = "/sandbox.v3.WorkspaceLifecycleService/ListOwnedWorkspaces"
 	WorkspaceLifecycleService_GetWorkspace_FullMethodName                 = "/sandbox.v3.WorkspaceLifecycleService/GetWorkspace"
 	WorkspaceLifecycleService_RequestWorkspaceAction_FullMethodName       = "/sandbox.v3.WorkspaceLifecycleService/RequestWorkspaceAction"
 	WorkspaceLifecycleService_GetWorkspaceOperation_FullMethodName        = "/sandbox.v3.WorkspaceLifecycleService/GetWorkspaceOperation"
@@ -44,6 +46,12 @@ const (
 // The manager also validates persisted ownership, closed admission, revisions,
 // leases, quotas and deployment safety caps. Deployment scope is server-owned.
 type WorkspaceLifecycleServiceClient interface {
+	// Gateway-only. The caller verifies ownership of the durable session and
+	// derives owner_id from authentication before binding.
+	BindSessionWorkspace(ctx context.Context, in *BindSessionWorkspaceRequest, opts ...grpc.CallOption) (*BindSessionWorkspaceResponse, error)
+	// Gateway-only account-scoped workspace picker, including for a new chat
+	// that does not yet have a session ID.
+	ListOwnedWorkspaces(ctx context.Context, in *ListOwnedWorkspacesRequest, opts ...grpc.CallOption) (*ListOwnedWorkspacesResponse, error)
 	GetWorkspace(ctx context.Context, in *GetWorkspaceRequest, opts ...grpc.CallOption) (*GetWorkspaceResponse, error)
 	RequestWorkspaceAction(ctx context.Context, in *RequestWorkspaceActionRequest, opts ...grpc.CallOption) (*RequestWorkspaceActionResponse, error)
 	GetWorkspaceOperation(ctx context.Context, in *GetWorkspaceOperationRequest, opts ...grpc.CallOption) (*GetWorkspaceOperationResponse, error)
@@ -66,6 +74,26 @@ type workspaceLifecycleServiceClient struct {
 
 func NewWorkspaceLifecycleServiceClient(cc grpc.ClientConnInterface) WorkspaceLifecycleServiceClient {
 	return &workspaceLifecycleServiceClient{cc}
+}
+
+func (c *workspaceLifecycleServiceClient) BindSessionWorkspace(ctx context.Context, in *BindSessionWorkspaceRequest, opts ...grpc.CallOption) (*BindSessionWorkspaceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BindSessionWorkspaceResponse)
+	err := c.cc.Invoke(ctx, WorkspaceLifecycleService_BindSessionWorkspace_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workspaceLifecycleServiceClient) ListOwnedWorkspaces(ctx context.Context, in *ListOwnedWorkspacesRequest, opts ...grpc.CallOption) (*ListOwnedWorkspacesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOwnedWorkspacesResponse)
+	err := c.cc.Invoke(ctx, WorkspaceLifecycleService_ListOwnedWorkspaces_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *workspaceLifecycleServiceClient) GetWorkspace(ctx context.Context, in *GetWorkspaceRequest, opts ...grpc.CallOption) (*GetWorkspaceResponse, error) {
@@ -199,6 +227,12 @@ func (c *workspaceLifecycleServiceClient) ListWorkspaces(ctx context.Context, in
 // The manager also validates persisted ownership, closed admission, revisions,
 // leases, quotas and deployment safety caps. Deployment scope is server-owned.
 type WorkspaceLifecycleServiceServer interface {
+	// Gateway-only. The caller verifies ownership of the durable session and
+	// derives owner_id from authentication before binding.
+	BindSessionWorkspace(context.Context, *BindSessionWorkspaceRequest) (*BindSessionWorkspaceResponse, error)
+	// Gateway-only account-scoped workspace picker, including for a new chat
+	// that does not yet have a session ID.
+	ListOwnedWorkspaces(context.Context, *ListOwnedWorkspacesRequest) (*ListOwnedWorkspacesResponse, error)
 	GetWorkspace(context.Context, *GetWorkspaceRequest) (*GetWorkspaceResponse, error)
 	RequestWorkspaceAction(context.Context, *RequestWorkspaceActionRequest) (*RequestWorkspaceActionResponse, error)
 	GetWorkspaceOperation(context.Context, *GetWorkspaceOperationRequest) (*GetWorkspaceOperationResponse, error)
@@ -223,6 +257,12 @@ type WorkspaceLifecycleServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedWorkspaceLifecycleServiceServer struct{}
 
+func (UnimplementedWorkspaceLifecycleServiceServer) BindSessionWorkspace(context.Context, *BindSessionWorkspaceRequest) (*BindSessionWorkspaceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BindSessionWorkspace not implemented")
+}
+func (UnimplementedWorkspaceLifecycleServiceServer) ListOwnedWorkspaces(context.Context, *ListOwnedWorkspacesRequest) (*ListOwnedWorkspacesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOwnedWorkspaces not implemented")
+}
 func (UnimplementedWorkspaceLifecycleServiceServer) GetWorkspace(context.Context, *GetWorkspaceRequest) (*GetWorkspaceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetWorkspace not implemented")
 }
@@ -279,6 +319,42 @@ func RegisterWorkspaceLifecycleServiceServer(s grpc.ServiceRegistrar, srv Worksp
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&WorkspaceLifecycleService_ServiceDesc, srv)
+}
+
+func _WorkspaceLifecycleService_BindSessionWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BindSessionWorkspaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkspaceLifecycleServiceServer).BindSessionWorkspace(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkspaceLifecycleService_BindSessionWorkspace_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkspaceLifecycleServiceServer).BindSessionWorkspace(ctx, req.(*BindSessionWorkspaceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkspaceLifecycleService_ListOwnedWorkspaces_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOwnedWorkspacesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkspaceLifecycleServiceServer).ListOwnedWorkspaces(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkspaceLifecycleService_ListOwnedWorkspaces_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkspaceLifecycleServiceServer).ListOwnedWorkspaces(ctx, req.(*ListOwnedWorkspacesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _WorkspaceLifecycleService_GetWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -504,6 +580,14 @@ var WorkspaceLifecycleService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "sandbox.v3.WorkspaceLifecycleService",
 	HandlerType: (*WorkspaceLifecycleServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "BindSessionWorkspace",
+			Handler:    _WorkspaceLifecycleService_BindSessionWorkspace_Handler,
+		},
+		{
+			MethodName: "ListOwnedWorkspaces",
+			Handler:    _WorkspaceLifecycleService_ListOwnedWorkspaces_Handler,
+		},
 		{
 			MethodName: "GetWorkspace",
 			Handler:    _WorkspaceLifecycleService_GetWorkspace_Handler,
