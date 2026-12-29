@@ -170,8 +170,9 @@ const (
 	WorkspaceAction_WORKSPACE_ACTION_RESUME      WorkspaceAction = 2
 	WorkspaceAction_WORKSPACE_ACTION_SAVE        WorkspaceAction = 3
 	WorkspaceAction_WORKSPACE_ACTION_RELEASE     WorkspaceAction = 4
-	// Close admission durably before scheduling save/release. Retry after durable
-	// session end is permitted; new task admission is not. No forced data loss.
+	// Close admission for the requesting session. Shared workspaces remain
+	// available to other bindings. A private workspace may schedule save/release
+	// after its tasks drain. Retry after durable session end is permitted.
 	WorkspaceAction_WORKSPACE_ACTION_END_SESSION WorkspaceAction = 5
 )
 
@@ -329,6 +330,278 @@ func (x *WorkspaceScope) GetOwnerId() string {
 	return ""
 }
 
+// Binds a fresh session to an existing workspace of the same owner, or
+// allocates a durable workspace identity if workspace_id is omitted. It does
+// not start compute. An identical retry returns the original binding. An
+// existing binding cannot be reassigned through this RPC.
+type BindSessionWorkspaceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Scope         *WorkspaceScope        `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
+	WorkspaceId   string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BindSessionWorkspaceRequest) Reset() {
+	*x = BindSessionWorkspaceRequest{}
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BindSessionWorkspaceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BindSessionWorkspaceRequest) ProtoMessage() {}
+
+func (x *BindSessionWorkspaceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BindSessionWorkspaceRequest.ProtoReflect.Descriptor instead.
+func (*BindSessionWorkspaceRequest) Descriptor() ([]byte, []int) {
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BindSessionWorkspaceRequest) GetScope() *WorkspaceScope {
+	if x != nil {
+		return x.Scope
+	}
+	return nil
+}
+
+func (x *BindSessionWorkspaceRequest) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+type BindSessionWorkspaceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WorkspaceId   string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BindSessionWorkspaceResponse) Reset() {
+	*x = BindSessionWorkspaceResponse{}
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BindSessionWorkspaceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BindSessionWorkspaceResponse) ProtoMessage() {}
+
+func (x *BindSessionWorkspaceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BindSessionWorkspaceResponse.ProtoReflect.Descriptor instead.
+func (*BindSessionWorkspaceResponse) Descriptor() ([]byte, []int) {
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *BindSessionWorkspaceResponse) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+type ListOwnedWorkspacesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OwnerId       string                 `protobuf:"bytes,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"` // opaque, scoped to this owner and deployment
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOwnedWorkspacesRequest) Reset() {
+	*x = ListOwnedWorkspacesRequest{}
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOwnedWorkspacesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOwnedWorkspacesRequest) ProtoMessage() {}
+
+func (x *ListOwnedWorkspacesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOwnedWorkspacesRequest.ProtoReflect.Descriptor instead.
+func (*ListOwnedWorkspacesRequest) Descriptor() ([]byte, []int) {
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListOwnedWorkspacesRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+func (x *ListOwnedWorkspacesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListOwnedWorkspacesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type OwnedWorkspace struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	WorkspaceId    string                 `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
+	Title          string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	LastActivityAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=last_activity_at,json=lastActivityAt,proto3" json:"last_activity_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *OwnedWorkspace) Reset() {
+	*x = OwnedWorkspace{}
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OwnedWorkspace) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OwnedWorkspace) ProtoMessage() {}
+
+func (x *OwnedWorkspace) ProtoReflect() protoreflect.Message {
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OwnedWorkspace.ProtoReflect.Descriptor instead.
+func (*OwnedWorkspace) Descriptor() ([]byte, []int) {
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *OwnedWorkspace) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
+func (x *OwnedWorkspace) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *OwnedWorkspace) GetLastActivityAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastActivityAt
+	}
+	return nil
+}
+
+type ListOwnedWorkspacesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Workspaces    []*OwnedWorkspace      `protobuf:"bytes,1,rep,name=workspaces,proto3" json:"workspaces,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOwnedWorkspacesResponse) Reset() {
+	*x = ListOwnedWorkspacesResponse{}
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOwnedWorkspacesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOwnedWorkspacesResponse) ProtoMessage() {}
+
+func (x *ListOwnedWorkspacesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOwnedWorkspacesResponse.ProtoReflect.Descriptor instead.
+func (*ListOwnedWorkspacesResponse) Descriptor() ([]byte, []int) {
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ListOwnedWorkspacesResponse) GetWorkspaces() []*OwnedWorkspace {
+	if x != nil {
+		return x.Workspaces
+	}
+	return nil
+}
+
+func (x *ListOwnedWorkspacesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 // Browser-safe projection: deliberately excludes provider ID, object keys,
 // cloud endpoints, service credentials and task lease tokens. Reads never wake
 // an instance or reset last_activity_at. Generation is a monotonic instance
@@ -351,13 +624,14 @@ type WorkspaceView struct {
 	ErrorCode       string                 `protobuf:"bytes,14,opt,name=error_code,json=errorCode,proto3" json:"error_code,omitempty"`                    // stable sanitized application code, no cloud body
 	AdmissionClosed bool                   `protobuf:"varint,15,opt,name=admission_closed,json=admissionClosed,proto3" json:"admission_closed,omitempty"` // terminal for ended sessions
 	EffectivePolicy *WorkspacePolicy       `protobuf:"bytes,16,opt,name=effective_policy,json=effectivePolicy,proto3" json:"effective_policy,omitempty"`
+	WorkspaceId     string                 `protobuf:"bytes,17,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"` // independent ID, absent before workspace creation
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
 func (x *WorkspaceView) Reset() {
 	*x = WorkspaceView{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[1]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -369,7 +643,7 @@ func (x *WorkspaceView) String() string {
 func (*WorkspaceView) ProtoMessage() {}
 
 func (x *WorkspaceView) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[1]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -382,7 +656,7 @@ func (x *WorkspaceView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceView.ProtoReflect.Descriptor instead.
 func (*WorkspaceView) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{1}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *WorkspaceView) GetScope() *WorkspaceScope {
@@ -497,6 +771,13 @@ func (x *WorkspaceView) GetEffectivePolicy() *WorkspacePolicy {
 	return nil
 }
 
+func (x *WorkspaceView) GetWorkspaceId() string {
+	if x != nil {
+		return x.WorkspaceId
+	}
+	return ""
+}
+
 type GetWorkspaceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Scope         *WorkspaceScope        `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
@@ -506,7 +787,7 @@ type GetWorkspaceRequest struct {
 
 func (x *GetWorkspaceRequest) Reset() {
 	*x = GetWorkspaceRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[2]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -518,7 +799,7 @@ func (x *GetWorkspaceRequest) String() string {
 func (*GetWorkspaceRequest) ProtoMessage() {}
 
 func (x *GetWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[2]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -531,7 +812,7 @@ func (x *GetWorkspaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{2}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetWorkspaceRequest) GetScope() *WorkspaceScope {
@@ -550,7 +831,7 @@ type GetWorkspaceResponse struct {
 
 func (x *GetWorkspaceResponse) Reset() {
 	*x = GetWorkspaceResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[3]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -562,7 +843,7 @@ func (x *GetWorkspaceResponse) String() string {
 func (*GetWorkspaceResponse) ProtoMessage() {}
 
 func (x *GetWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[3]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -575,7 +856,7 @@ func (x *GetWorkspaceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{3}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetWorkspaceResponse) GetWorkspace() *WorkspaceView {
@@ -601,7 +882,7 @@ type RequestWorkspaceActionRequest struct {
 
 func (x *RequestWorkspaceActionRequest) Reset() {
 	*x = RequestWorkspaceActionRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[4]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -613,7 +894,7 @@ func (x *RequestWorkspaceActionRequest) String() string {
 func (*RequestWorkspaceActionRequest) ProtoMessage() {}
 
 func (x *RequestWorkspaceActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[4]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -626,7 +907,7 @@ func (x *RequestWorkspaceActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestWorkspaceActionRequest.ProtoReflect.Descriptor instead.
 func (*RequestWorkspaceActionRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{4}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RequestWorkspaceActionRequest) GetScope() *WorkspaceScope {
@@ -666,7 +947,7 @@ type RequestWorkspaceActionResponse struct {
 
 func (x *RequestWorkspaceActionResponse) Reset() {
 	*x = RequestWorkspaceActionResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[5]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -678,7 +959,7 @@ func (x *RequestWorkspaceActionResponse) String() string {
 func (*RequestWorkspaceActionResponse) ProtoMessage() {}
 
 func (x *RequestWorkspaceActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[5]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -691,7 +972,7 @@ func (x *RequestWorkspaceActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestWorkspaceActionResponse.ProtoReflect.Descriptor instead.
 func (*RequestWorkspaceActionResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{5}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RequestWorkspaceActionResponse) GetOperation() *WorkspaceOperation {
@@ -711,7 +992,7 @@ type GetWorkspaceOperationRequest struct {
 
 func (x *GetWorkspaceOperationRequest) Reset() {
 	*x = GetWorkspaceOperationRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[6]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -723,7 +1004,7 @@ func (x *GetWorkspaceOperationRequest) String() string {
 func (*GetWorkspaceOperationRequest) ProtoMessage() {}
 
 func (x *GetWorkspaceOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[6]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -736,7 +1017,7 @@ func (x *GetWorkspaceOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceOperationRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceOperationRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{6}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetWorkspaceOperationRequest) GetScope() *WorkspaceScope {
@@ -762,7 +1043,7 @@ type GetWorkspaceOperationResponse struct {
 
 func (x *GetWorkspaceOperationResponse) Reset() {
 	*x = GetWorkspaceOperationResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[7]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -774,7 +1055,7 @@ func (x *GetWorkspaceOperationResponse) String() string {
 func (*GetWorkspaceOperationResponse) ProtoMessage() {}
 
 func (x *GetWorkspaceOperationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[7]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -787,7 +1068,7 @@ func (x *GetWorkspaceOperationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceOperationResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceOperationResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{7}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetWorkspaceOperationResponse) GetOperation() *WorkspaceOperation {
@@ -813,7 +1094,7 @@ type WorkspaceOperation struct {
 
 func (x *WorkspaceOperation) Reset() {
 	*x = WorkspaceOperation{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[8]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -825,7 +1106,7 @@ func (x *WorkspaceOperation) String() string {
 func (*WorkspaceOperation) ProtoMessage() {}
 
 func (x *WorkspaceOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[8]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -838,7 +1119,7 @@ func (x *WorkspaceOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceOperation.ProtoReflect.Descriptor instead.
 func (*WorkspaceOperation) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{8}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *WorkspaceOperation) GetOperationId() string {
@@ -911,7 +1192,7 @@ type BeginWorkspaceTaskRequest struct {
 
 func (x *BeginWorkspaceTaskRequest) Reset() {
 	*x = BeginWorkspaceTaskRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[9]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -923,7 +1204,7 @@ func (x *BeginWorkspaceTaskRequest) String() string {
 func (*BeginWorkspaceTaskRequest) ProtoMessage() {}
 
 func (x *BeginWorkspaceTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[9]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -936,7 +1217,7 @@ func (x *BeginWorkspaceTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginWorkspaceTaskRequest.ProtoReflect.Descriptor instead.
 func (*BeginWorkspaceTaskRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{9}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *BeginWorkspaceTaskRequest) GetScope() *WorkspaceScope {
@@ -964,7 +1245,7 @@ type BeginWorkspaceTaskResponse struct {
 
 func (x *BeginWorkspaceTaskResponse) Reset() {
 	*x = BeginWorkspaceTaskResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[10]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -976,7 +1257,7 @@ func (x *BeginWorkspaceTaskResponse) String() string {
 func (*BeginWorkspaceTaskResponse) ProtoMessage() {}
 
 func (x *BeginWorkspaceTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[10]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -989,7 +1270,7 @@ func (x *BeginWorkspaceTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginWorkspaceTaskResponse.ProtoReflect.Descriptor instead.
 func (*BeginWorkspaceTaskResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{10}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *BeginWorkspaceTaskResponse) GetLeaseToken() string {
@@ -1024,7 +1305,7 @@ type RenewWorkspaceTaskRequest struct {
 
 func (x *RenewWorkspaceTaskRequest) Reset() {
 	*x = RenewWorkspaceTaskRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[11]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1036,7 +1317,7 @@ func (x *RenewWorkspaceTaskRequest) String() string {
 func (*RenewWorkspaceTaskRequest) ProtoMessage() {}
 
 func (x *RenewWorkspaceTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[11]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1049,7 +1330,7 @@ func (x *RenewWorkspaceTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewWorkspaceTaskRequest.ProtoReflect.Descriptor instead.
 func (*RenewWorkspaceTaskRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{11}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RenewWorkspaceTaskRequest) GetScope() *WorkspaceScope {
@@ -1082,7 +1363,7 @@ type RenewWorkspaceTaskResponse struct {
 
 func (x *RenewWorkspaceTaskResponse) Reset() {
 	*x = RenewWorkspaceTaskResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[12]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1094,7 +1375,7 @@ func (x *RenewWorkspaceTaskResponse) String() string {
 func (*RenewWorkspaceTaskResponse) ProtoMessage() {}
 
 func (x *RenewWorkspaceTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[12]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1107,7 +1388,7 @@ func (x *RenewWorkspaceTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewWorkspaceTaskResponse.ProtoReflect.Descriptor instead.
 func (*RenewWorkspaceTaskResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{12}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RenewWorkspaceTaskResponse) GetExpiresAt() *timestamppb.Timestamp {
@@ -1128,7 +1409,7 @@ type EndWorkspaceTaskRequest struct {
 
 func (x *EndWorkspaceTaskRequest) Reset() {
 	*x = EndWorkspaceTaskRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[13]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1140,7 +1421,7 @@ func (x *EndWorkspaceTaskRequest) String() string {
 func (*EndWorkspaceTaskRequest) ProtoMessage() {}
 
 func (x *EndWorkspaceTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[13]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1153,7 +1434,7 @@ func (x *EndWorkspaceTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndWorkspaceTaskRequest.ProtoReflect.Descriptor instead.
 func (*EndWorkspaceTaskRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{13}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *EndWorkspaceTaskRequest) GetScope() *WorkspaceScope {
@@ -1185,7 +1466,7 @@ type EndWorkspaceTaskResponse struct {
 
 func (x *EndWorkspaceTaskResponse) Reset() {
 	*x = EndWorkspaceTaskResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[14]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1197,7 +1478,7 @@ func (x *EndWorkspaceTaskResponse) String() string {
 func (*EndWorkspaceTaskResponse) ProtoMessage() {}
 
 func (x *EndWorkspaceTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[14]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1210,7 +1491,7 @@ func (x *EndWorkspaceTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndWorkspaceTaskResponse.ProtoReflect.Descriptor instead.
 func (*EndWorkspaceTaskResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{14}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{19}
 }
 
 // Reject expired/stale task capabilities and closed admission before execution.
@@ -1236,7 +1517,7 @@ type ExecuteWorkspaceToolRequest struct {
 
 func (x *ExecuteWorkspaceToolRequest) Reset() {
 	*x = ExecuteWorkspaceToolRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[15]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1248,7 +1529,7 @@ func (x *ExecuteWorkspaceToolRequest) String() string {
 func (*ExecuteWorkspaceToolRequest) ProtoMessage() {}
 
 func (x *ExecuteWorkspaceToolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[15]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1261,7 +1542,7 @@ func (x *ExecuteWorkspaceToolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecuteWorkspaceToolRequest.ProtoReflect.Descriptor instead.
 func (*ExecuteWorkspaceToolRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{15}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ExecuteWorkspaceToolRequest) GetScope() *WorkspaceScope {
@@ -1375,7 +1656,7 @@ type ExecuteWorkspaceToolResponse struct {
 
 func (x *ExecuteWorkspaceToolResponse) Reset() {
 	*x = ExecuteWorkspaceToolResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[16]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1387,7 +1668,7 @@ func (x *ExecuteWorkspaceToolResponse) String() string {
 func (*ExecuteWorkspaceToolResponse) ProtoMessage() {}
 
 func (x *ExecuteWorkspaceToolResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[16]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1400,7 +1681,7 @@ func (x *ExecuteWorkspaceToolResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecuteWorkspaceToolResponse.ProtoReflect.Descriptor instead.
 func (*ExecuteWorkspaceToolResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{16}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ExecuteWorkspaceToolResponse) GetExitCode() int32 {
@@ -1472,7 +1753,7 @@ type WorkspacePolicy struct {
 
 func (x *WorkspacePolicy) Reset() {
 	*x = WorkspacePolicy{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[17]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1484,7 +1765,7 @@ func (x *WorkspacePolicy) String() string {
 func (*WorkspacePolicy) ProtoMessage() {}
 
 func (x *WorkspacePolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[17]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1497,7 +1778,7 @@ func (x *WorkspacePolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspacePolicy.ProtoReflect.Descriptor instead.
 func (*WorkspacePolicy) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{17}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *WorkspacePolicy) GetIdlePauseEnabled() bool {
@@ -1702,7 +1983,7 @@ type WorkspacePolicyRevision struct {
 
 func (x *WorkspacePolicyRevision) Reset() {
 	*x = WorkspacePolicyRevision{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[18]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1714,7 +1995,7 @@ func (x *WorkspacePolicyRevision) String() string {
 func (*WorkspacePolicyRevision) ProtoMessage() {}
 
 func (x *WorkspacePolicyRevision) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[18]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1727,7 +2008,7 @@ func (x *WorkspacePolicyRevision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspacePolicyRevision.ProtoReflect.Descriptor instead.
 func (*WorkspacePolicyRevision) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{18}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *WorkspacePolicyRevision) GetRevision() int64 {
@@ -1777,7 +2058,7 @@ type WorkspacePolicyBound struct {
 
 func (x *WorkspacePolicyBound) Reset() {
 	*x = WorkspacePolicyBound{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[19]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1789,7 +2070,7 @@ func (x *WorkspacePolicyBound) String() string {
 func (*WorkspacePolicyBound) ProtoMessage() {}
 
 func (x *WorkspacePolicyBound) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[19]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1802,7 +2083,7 @@ func (x *WorkspacePolicyBound) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspacePolicyBound.ProtoReflect.Descriptor instead.
 func (*WorkspacePolicyBound) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{19}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *WorkspacePolicyBound) GetField() string {
@@ -1842,7 +2123,7 @@ type GetWorkspacePolicyRequest struct {
 
 func (x *GetWorkspacePolicyRequest) Reset() {
 	*x = GetWorkspacePolicyRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[20]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1854,7 +2135,7 @@ func (x *GetWorkspacePolicyRequest) String() string {
 func (*GetWorkspacePolicyRequest) ProtoMessage() {}
 
 func (x *GetWorkspacePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[20]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1867,7 +2148,7 @@ func (x *GetWorkspacePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspacePolicyRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkspacePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{20}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetWorkspacePolicyRequest) GetActorId() string {
@@ -1887,7 +2168,7 @@ type GetWorkspacePolicyResponse struct {
 
 func (x *GetWorkspacePolicyResponse) Reset() {
 	*x = GetWorkspacePolicyResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[21]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1899,7 +2180,7 @@ func (x *GetWorkspacePolicyResponse) String() string {
 func (*GetWorkspacePolicyResponse) ProtoMessage() {}
 
 func (x *GetWorkspacePolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[21]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1912,7 +2193,7 @@ func (x *GetWorkspacePolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspacePolicyResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkspacePolicyResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{21}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetWorkspacePolicyResponse) GetCurrent() *WorkspacePolicyRevision {
@@ -1941,7 +2222,7 @@ type UpdateWorkspacePolicyRequest struct {
 
 func (x *UpdateWorkspacePolicyRequest) Reset() {
 	*x = UpdateWorkspacePolicyRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[22]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1953,7 +2234,7 @@ func (x *UpdateWorkspacePolicyRequest) String() string {
 func (*UpdateWorkspacePolicyRequest) ProtoMessage() {}
 
 func (x *UpdateWorkspacePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[22]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1966,7 +2247,7 @@ func (x *UpdateWorkspacePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkspacePolicyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateWorkspacePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{22}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateWorkspacePolicyRequest) GetActorId() string {
@@ -2006,7 +2287,7 @@ type UpdateWorkspacePolicyResponse struct {
 
 func (x *UpdateWorkspacePolicyResponse) Reset() {
 	*x = UpdateWorkspacePolicyResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[23]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2018,7 +2299,7 @@ func (x *UpdateWorkspacePolicyResponse) String() string {
 func (*UpdateWorkspacePolicyResponse) ProtoMessage() {}
 
 func (x *UpdateWorkspacePolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[23]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2031,7 +2312,7 @@ func (x *UpdateWorkspacePolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkspacePolicyResponse.ProtoReflect.Descriptor instead.
 func (*UpdateWorkspacePolicyResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{23}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *UpdateWorkspacePolicyResponse) GetRevision() *WorkspacePolicyRevision {
@@ -2052,7 +2333,7 @@ type ListWorkspacePolicyRevisionsRequest struct {
 
 func (x *ListWorkspacePolicyRevisionsRequest) Reset() {
 	*x = ListWorkspacePolicyRevisionsRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[24]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2064,7 +2345,7 @@ func (x *ListWorkspacePolicyRevisionsRequest) String() string {
 func (*ListWorkspacePolicyRevisionsRequest) ProtoMessage() {}
 
 func (x *ListWorkspacePolicyRevisionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[24]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2077,7 +2358,7 @@ func (x *ListWorkspacePolicyRevisionsRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListWorkspacePolicyRevisionsRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkspacePolicyRevisionsRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{24}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListWorkspacePolicyRevisionsRequest) GetActorId() string {
@@ -2111,7 +2392,7 @@ type ListWorkspacePolicyRevisionsResponse struct {
 
 func (x *ListWorkspacePolicyRevisionsResponse) Reset() {
 	*x = ListWorkspacePolicyRevisionsResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[25]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2123,7 +2404,7 @@ func (x *ListWorkspacePolicyRevisionsResponse) String() string {
 func (*ListWorkspacePolicyRevisionsResponse) ProtoMessage() {}
 
 func (x *ListWorkspacePolicyRevisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[25]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2136,7 +2417,7 @@ func (x *ListWorkspacePolicyRevisionsResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ListWorkspacePolicyRevisionsResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkspacePolicyRevisionsResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{25}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListWorkspacePolicyRevisionsResponse) GetRevisions() []*WorkspacePolicyRevision {
@@ -2167,7 +2448,7 @@ type RollbackWorkspacePolicyRequest struct {
 
 func (x *RollbackWorkspacePolicyRequest) Reset() {
 	*x = RollbackWorkspacePolicyRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[26]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2179,7 +2460,7 @@ func (x *RollbackWorkspacePolicyRequest) String() string {
 func (*RollbackWorkspacePolicyRequest) ProtoMessage() {}
 
 func (x *RollbackWorkspacePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[26]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2192,7 +2473,7 @@ func (x *RollbackWorkspacePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackWorkspacePolicyRequest.ProtoReflect.Descriptor instead.
 func (*RollbackWorkspacePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{26}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RollbackWorkspacePolicyRequest) GetActorId() string {
@@ -2232,7 +2513,7 @@ type RollbackWorkspacePolicyResponse struct {
 
 func (x *RollbackWorkspacePolicyResponse) Reset() {
 	*x = RollbackWorkspacePolicyResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[27]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2244,7 +2525,7 @@ func (x *RollbackWorkspacePolicyResponse) String() string {
 func (*RollbackWorkspacePolicyResponse) ProtoMessage() {}
 
 func (x *RollbackWorkspacePolicyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[27]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2257,7 +2538,7 @@ func (x *RollbackWorkspacePolicyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackWorkspacePolicyResponse.ProtoReflect.Descriptor instead.
 func (*RollbackWorkspacePolicyResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{27}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RollbackWorkspacePolicyResponse) GetRevision() *WorkspacePolicyRevision {
@@ -2278,7 +2559,7 @@ type ListWorkspacesRequest struct {
 
 func (x *ListWorkspacesRequest) Reset() {
 	*x = ListWorkspacesRequest{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[28]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2290,7 +2571,7 @@ func (x *ListWorkspacesRequest) String() string {
 func (*ListWorkspacesRequest) ProtoMessage() {}
 
 func (x *ListWorkspacesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[28]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2303,7 +2584,7 @@ func (x *ListWorkspacesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkspacesRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkspacesRequest) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{28}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListWorkspacesRequest) GetActorId() string {
@@ -2337,7 +2618,7 @@ type ListWorkspacesResponse struct {
 
 func (x *ListWorkspacesResponse) Reset() {
 	*x = ListWorkspacesResponse{}
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[29]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2349,7 +2630,7 @@ func (x *ListWorkspacesResponse) String() string {
 func (*ListWorkspacesResponse) ProtoMessage() {}
 
 func (x *ListWorkspacesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[29]
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2362,7 +2643,7 @@ func (x *ListWorkspacesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkspacesResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkspacesResponse) Descriptor() ([]byte, []int) {
-	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{29}
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ListWorkspacesResponse) GetWorkspaces() []*WorkspaceView {
@@ -2388,7 +2669,26 @@ const file_sandbox_v3_workspace_lifecycle_proto_rawDesc = "" +
 	"\x0eWorkspaceScope\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x19\n" +
-	"\bowner_id\x18\x02 \x01(\tR\aownerId\"\xe2\x06\n" +
+	"\bowner_id\x18\x02 \x01(\tR\aownerId\"r\n" +
+	"\x1bBindSessionWorkspaceRequest\x120\n" +
+	"\x05scope\x18\x01 \x01(\v2\x1a.sandbox.v3.WorkspaceScopeR\x05scope\x12!\n" +
+	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\"A\n" +
+	"\x1cBindSessionWorkspaceResponse\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\"s\n" +
+	"\x1aListOwnedWorkspacesRequest\x12\x19\n" +
+	"\bowner_id\x18\x01 \x01(\tR\aownerId\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"\x8f\x01\n" +
+	"\x0eOwnedWorkspace\x12!\n" +
+	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12D\n" +
+	"\x10last_activity_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0elastActivityAt\"\x81\x01\n" +
+	"\x1bListOwnedWorkspacesResponse\x12:\n" +
+	"\n" +
+	"workspaces\x18\x01 \x03(\v2\x1a.sandbox.v3.OwnedWorkspaceR\n" +
+	"workspaces\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x85\a\n" +
 	"\rWorkspaceView\x120\n" +
 	"\x05scope\x18\x01 \x01(\v2\x1a.sandbox.v3.WorkspaceScopeR\x05scope\x12\x1e\n" +
 	"\n" +
@@ -2410,7 +2710,8 @@ const file_sandbox_v3_workspace_lifecycle_proto_rawDesc = "" +
 	"\n" +
 	"error_code\x18\x0e \x01(\tR\terrorCode\x12)\n" +
 	"\x10admission_closed\x18\x0f \x01(\bR\x0fadmissionClosed\x12F\n" +
-	"\x10effective_policy\x18\x10 \x01(\v2\x1b.sandbox.v3.WorkspacePolicyR\x0feffectivePolicyB\x12\n" +
+	"\x10effective_policy\x18\x10 \x01(\v2\x1b.sandbox.v3.WorkspacePolicyR\x0feffectivePolicy\x12!\n" +
+	"\fworkspace_id\x18\x11 \x01(\tR\vworkspaceIdB\x12\n" +
 	"\x10_workspace_bytes\"G\n" +
 	"\x13GetWorkspaceRequest\x120\n" +
 	"\x05scope\x18\x01 \x01(\v2\x1a.sandbox.v3.WorkspaceScopeR\x05scope\"O\n" +
@@ -2596,9 +2897,10 @@ const file_sandbox_v3_workspace_lifecycle_proto_rawDesc = "" +
 	"!WORKSPACE_OPERATION_STATE_PENDING\x10\x01\x12%\n" +
 	"!WORKSPACE_OPERATION_STATE_RUNNING\x10\x02\x12'\n" +
 	"#WORKSPACE_OPERATION_STATE_SUCCEEDED\x10\x03\x12$\n" +
-	" WORKSPACE_OPERATION_STATE_FAILED\x10\x042\x85\n" +
-	"\n" +
-	"\x19WorkspaceLifecycleService\x12Q\n" +
+	" WORKSPACE_OPERATION_STATE_FAILED\x10\x042\xd8\v\n" +
+	"\x19WorkspaceLifecycleService\x12i\n" +
+	"\x14BindSessionWorkspace\x12'.sandbox.v3.BindSessionWorkspaceRequest\x1a(.sandbox.v3.BindSessionWorkspaceResponse\x12f\n" +
+	"\x13ListOwnedWorkspaces\x12&.sandbox.v3.ListOwnedWorkspacesRequest\x1a'.sandbox.v3.ListOwnedWorkspacesResponse\x12Q\n" +
 	"\fGetWorkspace\x12\x1f.sandbox.v3.GetWorkspaceRequest\x1a .sandbox.v3.GetWorkspaceResponse\x12o\n" +
 	"\x16RequestWorkspaceAction\x12).sandbox.v3.RequestWorkspaceActionRequest\x1a*.sandbox.v3.RequestWorkspaceActionResponse\x12l\n" +
 	"\x15GetWorkspaceOperation\x12(.sandbox.v3.GetWorkspaceOperationRequest\x1a).sandbox.v3.GetWorkspaceOperationResponse\x12c\n" +
@@ -2625,118 +2927,130 @@ func file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP() []byte {
 }
 
 var file_sandbox_v3_workspace_lifecycle_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_sandbox_v3_workspace_lifecycle_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_sandbox_v3_workspace_lifecycle_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_sandbox_v3_workspace_lifecycle_proto_goTypes = []any{
 	(WorkspacePhase)(0),                          // 0: sandbox.v3.WorkspacePhase
 	(WorkspaceSaveState)(0),                      // 1: sandbox.v3.WorkspaceSaveState
 	(WorkspaceAction)(0),                         // 2: sandbox.v3.WorkspaceAction
 	(WorkspaceOperationState)(0),                 // 3: sandbox.v3.WorkspaceOperationState
 	(*WorkspaceScope)(nil),                       // 4: sandbox.v3.WorkspaceScope
-	(*WorkspaceView)(nil),                        // 5: sandbox.v3.WorkspaceView
-	(*GetWorkspaceRequest)(nil),                  // 6: sandbox.v3.GetWorkspaceRequest
-	(*GetWorkspaceResponse)(nil),                 // 7: sandbox.v3.GetWorkspaceResponse
-	(*RequestWorkspaceActionRequest)(nil),        // 8: sandbox.v3.RequestWorkspaceActionRequest
-	(*RequestWorkspaceActionResponse)(nil),       // 9: sandbox.v3.RequestWorkspaceActionResponse
-	(*GetWorkspaceOperationRequest)(nil),         // 10: sandbox.v3.GetWorkspaceOperationRequest
-	(*GetWorkspaceOperationResponse)(nil),        // 11: sandbox.v3.GetWorkspaceOperationResponse
-	(*WorkspaceOperation)(nil),                   // 12: sandbox.v3.WorkspaceOperation
-	(*BeginWorkspaceTaskRequest)(nil),            // 13: sandbox.v3.BeginWorkspaceTaskRequest
-	(*BeginWorkspaceTaskResponse)(nil),           // 14: sandbox.v3.BeginWorkspaceTaskResponse
-	(*RenewWorkspaceTaskRequest)(nil),            // 15: sandbox.v3.RenewWorkspaceTaskRequest
-	(*RenewWorkspaceTaskResponse)(nil),           // 16: sandbox.v3.RenewWorkspaceTaskResponse
-	(*EndWorkspaceTaskRequest)(nil),              // 17: sandbox.v3.EndWorkspaceTaskRequest
-	(*EndWorkspaceTaskResponse)(nil),             // 18: sandbox.v3.EndWorkspaceTaskResponse
-	(*ExecuteWorkspaceToolRequest)(nil),          // 19: sandbox.v3.ExecuteWorkspaceToolRequest
-	(*ExecuteWorkspaceToolResponse)(nil),         // 20: sandbox.v3.ExecuteWorkspaceToolResponse
-	(*WorkspacePolicy)(nil),                      // 21: sandbox.v3.WorkspacePolicy
-	(*WorkspacePolicyRevision)(nil),              // 22: sandbox.v3.WorkspacePolicyRevision
-	(*WorkspacePolicyBound)(nil),                 // 23: sandbox.v3.WorkspacePolicyBound
-	(*GetWorkspacePolicyRequest)(nil),            // 24: sandbox.v3.GetWorkspacePolicyRequest
-	(*GetWorkspacePolicyResponse)(nil),           // 25: sandbox.v3.GetWorkspacePolicyResponse
-	(*UpdateWorkspacePolicyRequest)(nil),         // 26: sandbox.v3.UpdateWorkspacePolicyRequest
-	(*UpdateWorkspacePolicyResponse)(nil),        // 27: sandbox.v3.UpdateWorkspacePolicyResponse
-	(*ListWorkspacePolicyRevisionsRequest)(nil),  // 28: sandbox.v3.ListWorkspacePolicyRevisionsRequest
-	(*ListWorkspacePolicyRevisionsResponse)(nil), // 29: sandbox.v3.ListWorkspacePolicyRevisionsResponse
-	(*RollbackWorkspacePolicyRequest)(nil),       // 30: sandbox.v3.RollbackWorkspacePolicyRequest
-	(*RollbackWorkspacePolicyResponse)(nil),      // 31: sandbox.v3.RollbackWorkspacePolicyResponse
-	(*ListWorkspacesRequest)(nil),                // 32: sandbox.v3.ListWorkspacesRequest
-	(*ListWorkspacesResponse)(nil),               // 33: sandbox.v3.ListWorkspacesResponse
-	(*timestamppb.Timestamp)(nil),                // 34: google.protobuf.Timestamp
-	(*ReadTool)(nil),                             // 35: sandbox.v3.ReadTool
-	(*WriteTool)(nil),                            // 36: sandbox.v3.WriteTool
-	(*EditTool)(nil),                             // 37: sandbox.v3.EditTool
-	(*BashTool)(nil),                             // 38: sandbox.v3.BashTool
+	(*BindSessionWorkspaceRequest)(nil),          // 5: sandbox.v3.BindSessionWorkspaceRequest
+	(*BindSessionWorkspaceResponse)(nil),         // 6: sandbox.v3.BindSessionWorkspaceResponse
+	(*ListOwnedWorkspacesRequest)(nil),           // 7: sandbox.v3.ListOwnedWorkspacesRequest
+	(*OwnedWorkspace)(nil),                       // 8: sandbox.v3.OwnedWorkspace
+	(*ListOwnedWorkspacesResponse)(nil),          // 9: sandbox.v3.ListOwnedWorkspacesResponse
+	(*WorkspaceView)(nil),                        // 10: sandbox.v3.WorkspaceView
+	(*GetWorkspaceRequest)(nil),                  // 11: sandbox.v3.GetWorkspaceRequest
+	(*GetWorkspaceResponse)(nil),                 // 12: sandbox.v3.GetWorkspaceResponse
+	(*RequestWorkspaceActionRequest)(nil),        // 13: sandbox.v3.RequestWorkspaceActionRequest
+	(*RequestWorkspaceActionResponse)(nil),       // 14: sandbox.v3.RequestWorkspaceActionResponse
+	(*GetWorkspaceOperationRequest)(nil),         // 15: sandbox.v3.GetWorkspaceOperationRequest
+	(*GetWorkspaceOperationResponse)(nil),        // 16: sandbox.v3.GetWorkspaceOperationResponse
+	(*WorkspaceOperation)(nil),                   // 17: sandbox.v3.WorkspaceOperation
+	(*BeginWorkspaceTaskRequest)(nil),            // 18: sandbox.v3.BeginWorkspaceTaskRequest
+	(*BeginWorkspaceTaskResponse)(nil),           // 19: sandbox.v3.BeginWorkspaceTaskResponse
+	(*RenewWorkspaceTaskRequest)(nil),            // 20: sandbox.v3.RenewWorkspaceTaskRequest
+	(*RenewWorkspaceTaskResponse)(nil),           // 21: sandbox.v3.RenewWorkspaceTaskResponse
+	(*EndWorkspaceTaskRequest)(nil),              // 22: sandbox.v3.EndWorkspaceTaskRequest
+	(*EndWorkspaceTaskResponse)(nil),             // 23: sandbox.v3.EndWorkspaceTaskResponse
+	(*ExecuteWorkspaceToolRequest)(nil),          // 24: sandbox.v3.ExecuteWorkspaceToolRequest
+	(*ExecuteWorkspaceToolResponse)(nil),         // 25: sandbox.v3.ExecuteWorkspaceToolResponse
+	(*WorkspacePolicy)(nil),                      // 26: sandbox.v3.WorkspacePolicy
+	(*WorkspacePolicyRevision)(nil),              // 27: sandbox.v3.WorkspacePolicyRevision
+	(*WorkspacePolicyBound)(nil),                 // 28: sandbox.v3.WorkspacePolicyBound
+	(*GetWorkspacePolicyRequest)(nil),            // 29: sandbox.v3.GetWorkspacePolicyRequest
+	(*GetWorkspacePolicyResponse)(nil),           // 30: sandbox.v3.GetWorkspacePolicyResponse
+	(*UpdateWorkspacePolicyRequest)(nil),         // 31: sandbox.v3.UpdateWorkspacePolicyRequest
+	(*UpdateWorkspacePolicyResponse)(nil),        // 32: sandbox.v3.UpdateWorkspacePolicyResponse
+	(*ListWorkspacePolicyRevisionsRequest)(nil),  // 33: sandbox.v3.ListWorkspacePolicyRevisionsRequest
+	(*ListWorkspacePolicyRevisionsResponse)(nil), // 34: sandbox.v3.ListWorkspacePolicyRevisionsResponse
+	(*RollbackWorkspacePolicyRequest)(nil),       // 35: sandbox.v3.RollbackWorkspacePolicyRequest
+	(*RollbackWorkspacePolicyResponse)(nil),      // 36: sandbox.v3.RollbackWorkspacePolicyResponse
+	(*ListWorkspacesRequest)(nil),                // 37: sandbox.v3.ListWorkspacesRequest
+	(*ListWorkspacesResponse)(nil),               // 38: sandbox.v3.ListWorkspacesResponse
+	(*timestamppb.Timestamp)(nil),                // 39: google.protobuf.Timestamp
+	(*ReadTool)(nil),                             // 40: sandbox.v3.ReadTool
+	(*WriteTool)(nil),                            // 41: sandbox.v3.WriteTool
+	(*EditTool)(nil),                             // 42: sandbox.v3.EditTool
+	(*BashTool)(nil),                             // 43: sandbox.v3.BashTool
 }
 var file_sandbox_v3_workspace_lifecycle_proto_depIdxs = []int32{
-	4,  // 0: sandbox.v3.WorkspaceView.scope:type_name -> sandbox.v3.WorkspaceScope
-	0,  // 1: sandbox.v3.WorkspaceView.phase:type_name -> sandbox.v3.WorkspacePhase
-	1,  // 2: sandbox.v3.WorkspaceView.save_state:type_name -> sandbox.v3.WorkspaceSaveState
-	34, // 3: sandbox.v3.WorkspaceView.last_activity_at:type_name -> google.protobuf.Timestamp
-	34, // 4: sandbox.v3.WorkspaceView.idle_deadline:type_name -> google.protobuf.Timestamp
-	34, // 5: sandbox.v3.WorkspaceView.sleep_deadline:type_name -> google.protobuf.Timestamp
-	34, // 6: sandbox.v3.WorkspaceView.lease_deadline:type_name -> google.protobuf.Timestamp
-	34, // 7: sandbox.v3.WorkspaceView.last_saved_at:type_name -> google.protobuf.Timestamp
-	21, // 8: sandbox.v3.WorkspaceView.effective_policy:type_name -> sandbox.v3.WorkspacePolicy
-	4,  // 9: sandbox.v3.GetWorkspaceRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	5,  // 10: sandbox.v3.GetWorkspaceResponse.workspace:type_name -> sandbox.v3.WorkspaceView
-	4,  // 11: sandbox.v3.RequestWorkspaceActionRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	2,  // 12: sandbox.v3.RequestWorkspaceActionRequest.action:type_name -> sandbox.v3.WorkspaceAction
-	12, // 13: sandbox.v3.RequestWorkspaceActionResponse.operation:type_name -> sandbox.v3.WorkspaceOperation
-	4,  // 14: sandbox.v3.GetWorkspaceOperationRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	12, // 15: sandbox.v3.GetWorkspaceOperationResponse.operation:type_name -> sandbox.v3.WorkspaceOperation
-	4,  // 16: sandbox.v3.WorkspaceOperation.scope:type_name -> sandbox.v3.WorkspaceScope
-	2,  // 17: sandbox.v3.WorkspaceOperation.action:type_name -> sandbox.v3.WorkspaceAction
-	3,  // 18: sandbox.v3.WorkspaceOperation.state:type_name -> sandbox.v3.WorkspaceOperationState
-	34, // 19: sandbox.v3.WorkspaceOperation.created_at:type_name -> google.protobuf.Timestamp
-	34, // 20: sandbox.v3.WorkspaceOperation.completed_at:type_name -> google.protobuf.Timestamp
-	4,  // 21: sandbox.v3.BeginWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	34, // 22: sandbox.v3.BeginWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
-	4,  // 23: sandbox.v3.RenewWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	34, // 24: sandbox.v3.RenewWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
-	4,  // 25: sandbox.v3.EndWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	4,  // 26: sandbox.v3.ExecuteWorkspaceToolRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	35, // 27: sandbox.v3.ExecuteWorkspaceToolRequest.read:type_name -> sandbox.v3.ReadTool
-	36, // 28: sandbox.v3.ExecuteWorkspaceToolRequest.write:type_name -> sandbox.v3.WriteTool
-	37, // 29: sandbox.v3.ExecuteWorkspaceToolRequest.edit:type_name -> sandbox.v3.EditTool
-	38, // 30: sandbox.v3.ExecuteWorkspaceToolRequest.bash:type_name -> sandbox.v3.BashTool
-	21, // 31: sandbox.v3.WorkspacePolicyRevision.policy:type_name -> sandbox.v3.WorkspacePolicy
-	34, // 32: sandbox.v3.WorkspacePolicyRevision.created_at:type_name -> google.protobuf.Timestamp
-	22, // 33: sandbox.v3.GetWorkspacePolicyResponse.current:type_name -> sandbox.v3.WorkspacePolicyRevision
-	23, // 34: sandbox.v3.GetWorkspacePolicyResponse.bounds:type_name -> sandbox.v3.WorkspacePolicyBound
-	21, // 35: sandbox.v3.UpdateWorkspacePolicyRequest.policy:type_name -> sandbox.v3.WorkspacePolicy
-	22, // 36: sandbox.v3.UpdateWorkspacePolicyResponse.revision:type_name -> sandbox.v3.WorkspacePolicyRevision
-	22, // 37: sandbox.v3.ListWorkspacePolicyRevisionsResponse.revisions:type_name -> sandbox.v3.WorkspacePolicyRevision
-	22, // 38: sandbox.v3.RollbackWorkspacePolicyResponse.revision:type_name -> sandbox.v3.WorkspacePolicyRevision
-	5,  // 39: sandbox.v3.ListWorkspacesResponse.workspaces:type_name -> sandbox.v3.WorkspaceView
-	6,  // 40: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:input_type -> sandbox.v3.GetWorkspaceRequest
-	8,  // 41: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:input_type -> sandbox.v3.RequestWorkspaceActionRequest
-	10, // 42: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:input_type -> sandbox.v3.GetWorkspaceOperationRequest
-	13, // 43: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:input_type -> sandbox.v3.BeginWorkspaceTaskRequest
-	15, // 44: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:input_type -> sandbox.v3.RenewWorkspaceTaskRequest
-	17, // 45: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:input_type -> sandbox.v3.EndWorkspaceTaskRequest
-	19, // 46: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:input_type -> sandbox.v3.ExecuteWorkspaceToolRequest
-	24, // 47: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:input_type -> sandbox.v3.GetWorkspacePolicyRequest
-	26, // 48: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:input_type -> sandbox.v3.UpdateWorkspacePolicyRequest
-	28, // 49: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:input_type -> sandbox.v3.ListWorkspacePolicyRevisionsRequest
-	30, // 50: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:input_type -> sandbox.v3.RollbackWorkspacePolicyRequest
-	32, // 51: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:input_type -> sandbox.v3.ListWorkspacesRequest
-	7,  // 52: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:output_type -> sandbox.v3.GetWorkspaceResponse
-	9,  // 53: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:output_type -> sandbox.v3.RequestWorkspaceActionResponse
-	11, // 54: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:output_type -> sandbox.v3.GetWorkspaceOperationResponse
-	14, // 55: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:output_type -> sandbox.v3.BeginWorkspaceTaskResponse
-	16, // 56: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:output_type -> sandbox.v3.RenewWorkspaceTaskResponse
-	18, // 57: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:output_type -> sandbox.v3.EndWorkspaceTaskResponse
-	20, // 58: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:output_type -> sandbox.v3.ExecuteWorkspaceToolResponse
-	25, // 59: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:output_type -> sandbox.v3.GetWorkspacePolicyResponse
-	27, // 60: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:output_type -> sandbox.v3.UpdateWorkspacePolicyResponse
-	29, // 61: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:output_type -> sandbox.v3.ListWorkspacePolicyRevisionsResponse
-	31, // 62: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:output_type -> sandbox.v3.RollbackWorkspacePolicyResponse
-	33, // 63: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:output_type -> sandbox.v3.ListWorkspacesResponse
-	52, // [52:64] is the sub-list for method output_type
-	40, // [40:52] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	4,  // 0: sandbox.v3.BindSessionWorkspaceRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	39, // 1: sandbox.v3.OwnedWorkspace.last_activity_at:type_name -> google.protobuf.Timestamp
+	8,  // 2: sandbox.v3.ListOwnedWorkspacesResponse.workspaces:type_name -> sandbox.v3.OwnedWorkspace
+	4,  // 3: sandbox.v3.WorkspaceView.scope:type_name -> sandbox.v3.WorkspaceScope
+	0,  // 4: sandbox.v3.WorkspaceView.phase:type_name -> sandbox.v3.WorkspacePhase
+	1,  // 5: sandbox.v3.WorkspaceView.save_state:type_name -> sandbox.v3.WorkspaceSaveState
+	39, // 6: sandbox.v3.WorkspaceView.last_activity_at:type_name -> google.protobuf.Timestamp
+	39, // 7: sandbox.v3.WorkspaceView.idle_deadline:type_name -> google.protobuf.Timestamp
+	39, // 8: sandbox.v3.WorkspaceView.sleep_deadline:type_name -> google.protobuf.Timestamp
+	39, // 9: sandbox.v3.WorkspaceView.lease_deadline:type_name -> google.protobuf.Timestamp
+	39, // 10: sandbox.v3.WorkspaceView.last_saved_at:type_name -> google.protobuf.Timestamp
+	26, // 11: sandbox.v3.WorkspaceView.effective_policy:type_name -> sandbox.v3.WorkspacePolicy
+	4,  // 12: sandbox.v3.GetWorkspaceRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	10, // 13: sandbox.v3.GetWorkspaceResponse.workspace:type_name -> sandbox.v3.WorkspaceView
+	4,  // 14: sandbox.v3.RequestWorkspaceActionRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	2,  // 15: sandbox.v3.RequestWorkspaceActionRequest.action:type_name -> sandbox.v3.WorkspaceAction
+	17, // 16: sandbox.v3.RequestWorkspaceActionResponse.operation:type_name -> sandbox.v3.WorkspaceOperation
+	4,  // 17: sandbox.v3.GetWorkspaceOperationRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	17, // 18: sandbox.v3.GetWorkspaceOperationResponse.operation:type_name -> sandbox.v3.WorkspaceOperation
+	4,  // 19: sandbox.v3.WorkspaceOperation.scope:type_name -> sandbox.v3.WorkspaceScope
+	2,  // 20: sandbox.v3.WorkspaceOperation.action:type_name -> sandbox.v3.WorkspaceAction
+	3,  // 21: sandbox.v3.WorkspaceOperation.state:type_name -> sandbox.v3.WorkspaceOperationState
+	39, // 22: sandbox.v3.WorkspaceOperation.created_at:type_name -> google.protobuf.Timestamp
+	39, // 23: sandbox.v3.WorkspaceOperation.completed_at:type_name -> google.protobuf.Timestamp
+	4,  // 24: sandbox.v3.BeginWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	39, // 25: sandbox.v3.BeginWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
+	4,  // 26: sandbox.v3.RenewWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	39, // 27: sandbox.v3.RenewWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
+	4,  // 28: sandbox.v3.EndWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	4,  // 29: sandbox.v3.ExecuteWorkspaceToolRequest.scope:type_name -> sandbox.v3.WorkspaceScope
+	40, // 30: sandbox.v3.ExecuteWorkspaceToolRequest.read:type_name -> sandbox.v3.ReadTool
+	41, // 31: sandbox.v3.ExecuteWorkspaceToolRequest.write:type_name -> sandbox.v3.WriteTool
+	42, // 32: sandbox.v3.ExecuteWorkspaceToolRequest.edit:type_name -> sandbox.v3.EditTool
+	43, // 33: sandbox.v3.ExecuteWorkspaceToolRequest.bash:type_name -> sandbox.v3.BashTool
+	26, // 34: sandbox.v3.WorkspacePolicyRevision.policy:type_name -> sandbox.v3.WorkspacePolicy
+	39, // 35: sandbox.v3.WorkspacePolicyRevision.created_at:type_name -> google.protobuf.Timestamp
+	27, // 36: sandbox.v3.GetWorkspacePolicyResponse.current:type_name -> sandbox.v3.WorkspacePolicyRevision
+	28, // 37: sandbox.v3.GetWorkspacePolicyResponse.bounds:type_name -> sandbox.v3.WorkspacePolicyBound
+	26, // 38: sandbox.v3.UpdateWorkspacePolicyRequest.policy:type_name -> sandbox.v3.WorkspacePolicy
+	27, // 39: sandbox.v3.UpdateWorkspacePolicyResponse.revision:type_name -> sandbox.v3.WorkspacePolicyRevision
+	27, // 40: sandbox.v3.ListWorkspacePolicyRevisionsResponse.revisions:type_name -> sandbox.v3.WorkspacePolicyRevision
+	27, // 41: sandbox.v3.RollbackWorkspacePolicyResponse.revision:type_name -> sandbox.v3.WorkspacePolicyRevision
+	10, // 42: sandbox.v3.ListWorkspacesResponse.workspaces:type_name -> sandbox.v3.WorkspaceView
+	5,  // 43: sandbox.v3.WorkspaceLifecycleService.BindSessionWorkspace:input_type -> sandbox.v3.BindSessionWorkspaceRequest
+	7,  // 44: sandbox.v3.WorkspaceLifecycleService.ListOwnedWorkspaces:input_type -> sandbox.v3.ListOwnedWorkspacesRequest
+	11, // 45: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:input_type -> sandbox.v3.GetWorkspaceRequest
+	13, // 46: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:input_type -> sandbox.v3.RequestWorkspaceActionRequest
+	15, // 47: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:input_type -> sandbox.v3.GetWorkspaceOperationRequest
+	18, // 48: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:input_type -> sandbox.v3.BeginWorkspaceTaskRequest
+	20, // 49: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:input_type -> sandbox.v3.RenewWorkspaceTaskRequest
+	22, // 50: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:input_type -> sandbox.v3.EndWorkspaceTaskRequest
+	24, // 51: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:input_type -> sandbox.v3.ExecuteWorkspaceToolRequest
+	29, // 52: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:input_type -> sandbox.v3.GetWorkspacePolicyRequest
+	31, // 53: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:input_type -> sandbox.v3.UpdateWorkspacePolicyRequest
+	33, // 54: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:input_type -> sandbox.v3.ListWorkspacePolicyRevisionsRequest
+	35, // 55: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:input_type -> sandbox.v3.RollbackWorkspacePolicyRequest
+	37, // 56: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:input_type -> sandbox.v3.ListWorkspacesRequest
+	6,  // 57: sandbox.v3.WorkspaceLifecycleService.BindSessionWorkspace:output_type -> sandbox.v3.BindSessionWorkspaceResponse
+	9,  // 58: sandbox.v3.WorkspaceLifecycleService.ListOwnedWorkspaces:output_type -> sandbox.v3.ListOwnedWorkspacesResponse
+	12, // 59: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:output_type -> sandbox.v3.GetWorkspaceResponse
+	14, // 60: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:output_type -> sandbox.v3.RequestWorkspaceActionResponse
+	16, // 61: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:output_type -> sandbox.v3.GetWorkspaceOperationResponse
+	19, // 62: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:output_type -> sandbox.v3.BeginWorkspaceTaskResponse
+	21, // 63: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:output_type -> sandbox.v3.RenewWorkspaceTaskResponse
+	23, // 64: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:output_type -> sandbox.v3.EndWorkspaceTaskResponse
+	25, // 65: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:output_type -> sandbox.v3.ExecuteWorkspaceToolResponse
+	30, // 66: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:output_type -> sandbox.v3.GetWorkspacePolicyResponse
+	32, // 67: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:output_type -> sandbox.v3.UpdateWorkspacePolicyResponse
+	34, // 68: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:output_type -> sandbox.v3.ListWorkspacePolicyRevisionsResponse
+	36, // 69: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:output_type -> sandbox.v3.RollbackWorkspacePolicyResponse
+	38, // 70: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:output_type -> sandbox.v3.ListWorkspacesResponse
+	57, // [57:71] is the sub-list for method output_type
+	43, // [43:57] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_sandbox_v3_workspace_lifecycle_proto_init() }
@@ -2745,8 +3059,8 @@ func file_sandbox_v3_workspace_lifecycle_proto_init() {
 		return
 	}
 	file_sandbox_v3_session_sandbox_proto_init()
-	file_sandbox_v3_workspace_lifecycle_proto_msgTypes[1].OneofWrappers = []any{}
-	file_sandbox_v3_workspace_lifecycle_proto_msgTypes[15].OneofWrappers = []any{
+	file_sandbox_v3_workspace_lifecycle_proto_msgTypes[6].OneofWrappers = []any{}
+	file_sandbox_v3_workspace_lifecycle_proto_msgTypes[20].OneofWrappers = []any{
 		(*ExecuteWorkspaceToolRequest_Read)(nil),
 		(*ExecuteWorkspaceToolRequest_Write)(nil),
 		(*ExecuteWorkspaceToolRequest_Edit)(nil),
@@ -2758,7 +3072,7 @@ func file_sandbox_v3_workspace_lifecycle_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sandbox_v3_workspace_lifecycle_proto_rawDesc), len(file_sandbox_v3_workspace_lifecycle_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   30,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
