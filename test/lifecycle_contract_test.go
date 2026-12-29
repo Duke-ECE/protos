@@ -34,6 +34,9 @@ func TestIndependentWorkspaceIdentity(t *testing.T) {
 		"BindSessionWorkspaceResponse": {"workspace_id"},
 		"ListOwnedWorkspacesRequest":   {"owner_id", "page_size", "page_token"},
 		"OwnedWorkspace":               {"workspace_id", "title"},
+		"ListWorkspacesResponse":       {"entries", "next_page_token"},
+		"WorkspaceInventoryEntry":      {"workspace", "instance_id", "run_started_at", "paused_at", "sessions"},
+		"WorkspaceSessionBinding":      {"session_id", "ended_at"},
 	} {
 		t.Run(message, func(t *testing.T) {
 			descriptor, err := protoregistry.GlobalFiles.FindDescriptorByName(protoreflect.FullName("sandbox.v3." + message))

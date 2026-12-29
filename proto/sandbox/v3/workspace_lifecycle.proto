@@ -306,4 +306,24 @@ message ListWorkspacesRequest {
 message ListWorkspacesResponse {
   repeated WorkspaceView workspaces = 1;
   string next_page_token = 2;
+  // One row per workspace. An absent instance ID means no current allocation
+  // is recorded; an unknown phase still needs operator attention.
+  repeated WorkspaceInventoryEntry entries = 3;
+}
+
+// Administrator inventory only. The provider ID is an identifier, never an
+// authorization credential. Session-scoped status is still WorkspaceView.
+message WorkspaceInventoryEntry {
+  WorkspaceView workspace = 1;
+  string instance_id = 2;
+  google.protobuf.Timestamp run_started_at = 3;
+  google.protobuf.Timestamp paused_at = 4;
+  repeated WorkspaceSessionBinding sessions = 5;
+}
+
+message WorkspaceSessionBinding {
+  string session_id = 1;
+  google.protobuf.Timestamp ended_at = 2;
+  // True when the manager has closed this session's sandbox admission.
+  bool admission_closed = 3;
 }
