@@ -2612,6 +2612,9 @@ type ListWorkspacesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Workspaces    []*WorkspaceView       `protobuf:"bytes,1,rep,name=workspaces,proto3" json:"workspaces,omitempty"`
 	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// One row per workspace. An absent instance ID means no current allocation
+	// is recorded; an unknown phase still needs operator attention.
+	Entries       []*WorkspaceInventoryEntry `protobuf:"bytes,3,rep,name=entries,proto3" json:"entries,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2658,6 +2661,152 @@ func (x *ListWorkspacesResponse) GetNextPageToken() string {
 		return x.NextPageToken
 	}
 	return ""
+}
+
+func (x *ListWorkspacesResponse) GetEntries() []*WorkspaceInventoryEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+// Administrator inventory only. The provider ID is an identifier, never an
+// authorization credential. Session-scoped status is still WorkspaceView.
+type WorkspaceInventoryEntry struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Workspace     *WorkspaceView             `protobuf:"bytes,1,opt,name=workspace,proto3" json:"workspace,omitempty"`
+	InstanceId    string                     `protobuf:"bytes,2,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	RunStartedAt  *timestamppb.Timestamp     `protobuf:"bytes,3,opt,name=run_started_at,json=runStartedAt,proto3" json:"run_started_at,omitempty"`
+	PausedAt      *timestamppb.Timestamp     `protobuf:"bytes,4,opt,name=paused_at,json=pausedAt,proto3" json:"paused_at,omitempty"`
+	Sessions      []*WorkspaceSessionBinding `protobuf:"bytes,5,rep,name=sessions,proto3" json:"sessions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkspaceInventoryEntry) Reset() {
+	*x = WorkspaceInventoryEntry{}
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspaceInventoryEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspaceInventoryEntry) ProtoMessage() {}
+
+func (x *WorkspaceInventoryEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspaceInventoryEntry.ProtoReflect.Descriptor instead.
+func (*WorkspaceInventoryEntry) Descriptor() ([]byte, []int) {
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *WorkspaceInventoryEntry) GetWorkspace() *WorkspaceView {
+	if x != nil {
+		return x.Workspace
+	}
+	return nil
+}
+
+func (x *WorkspaceInventoryEntry) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
+func (x *WorkspaceInventoryEntry) GetRunStartedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RunStartedAt
+	}
+	return nil
+}
+
+func (x *WorkspaceInventoryEntry) GetPausedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PausedAt
+	}
+	return nil
+}
+
+func (x *WorkspaceInventoryEntry) GetSessions() []*WorkspaceSessionBinding {
+	if x != nil {
+		return x.Sessions
+	}
+	return nil
+}
+
+type WorkspaceSessionBinding struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	SessionId string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	EndedAt   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
+	// True when the manager has closed this session's sandbox admission.
+	AdmissionClosed bool `protobuf:"varint,3,opt,name=admission_closed,json=admissionClosed,proto3" json:"admission_closed,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *WorkspaceSessionBinding) Reset() {
+	*x = WorkspaceSessionBinding{}
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspaceSessionBinding) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspaceSessionBinding) ProtoMessage() {}
+
+func (x *WorkspaceSessionBinding) ProtoReflect() protoreflect.Message {
+	mi := &file_sandbox_v3_workspace_lifecycle_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspaceSessionBinding.ProtoReflect.Descriptor instead.
+func (*WorkspaceSessionBinding) Descriptor() ([]byte, []int) {
+	return file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *WorkspaceSessionBinding) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *WorkspaceSessionBinding) GetEndedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndedAt
+	}
+	return nil
+}
+
+func (x *WorkspaceSessionBinding) GetAdmissionClosed() bool {
+	if x != nil {
+		return x.AdmissionClosed
+	}
+	return false
 }
 
 var File_sandbox_v3_workspace_lifecycle_proto protoreflect.FileDescriptor
@@ -2856,12 +3005,25 @@ const file_sandbox_v3_workspace_lifecycle_proto_rawDesc = "" +
 	"\bactor_id\x18\x01 \x01(\tR\aactorId\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"{\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"\xba\x01\n" +
 	"\x16ListWorkspacesResponse\x129\n" +
 	"\n" +
 	"workspaces\x18\x01 \x03(\v2\x19.sandbox.v3.WorkspaceViewR\n" +
 	"workspaces\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*\xb0\x03\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12=\n" +
+	"\aentries\x18\x03 \x03(\v2#.sandbox.v3.WorkspaceInventoryEntryR\aentries\"\xaf\x02\n" +
+	"\x17WorkspaceInventoryEntry\x127\n" +
+	"\tworkspace\x18\x01 \x01(\v2\x19.sandbox.v3.WorkspaceViewR\tworkspace\x12\x1f\n" +
+	"\vinstance_id\x18\x02 \x01(\tR\n" +
+	"instanceId\x12@\n" +
+	"\x0erun_started_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\frunStartedAt\x127\n" +
+	"\tpaused_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bpausedAt\x12?\n" +
+	"\bsessions\x18\x05 \x03(\v2#.sandbox.v3.WorkspaceSessionBindingR\bsessions\"\x9a\x01\n" +
+	"\x17WorkspaceSessionBinding\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x125\n" +
+	"\bended_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\aendedAt\x12)\n" +
+	"\x10admission_closed\x18\x03 \x01(\bR\x0fadmissionClosed*\xb0\x03\n" +
 	"\x0eWorkspacePhase\x12\x1f\n" +
 	"\x1bWORKSPACE_PHASE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16WORKSPACE_PHASE_ABSENT\x10\x01\x12 \n" +
@@ -2927,7 +3089,7 @@ func file_sandbox_v3_workspace_lifecycle_proto_rawDescGZIP() []byte {
 }
 
 var file_sandbox_v3_workspace_lifecycle_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_sandbox_v3_workspace_lifecycle_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
+var file_sandbox_v3_workspace_lifecycle_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_sandbox_v3_workspace_lifecycle_proto_goTypes = []any{
 	(WorkspacePhase)(0),                          // 0: sandbox.v3.WorkspacePhase
 	(WorkspaceSaveState)(0),                      // 1: sandbox.v3.WorkspaceSaveState
@@ -2968,24 +3130,26 @@ var file_sandbox_v3_workspace_lifecycle_proto_goTypes = []any{
 	(*RollbackWorkspacePolicyResponse)(nil),      // 36: sandbox.v3.RollbackWorkspacePolicyResponse
 	(*ListWorkspacesRequest)(nil),                // 37: sandbox.v3.ListWorkspacesRequest
 	(*ListWorkspacesResponse)(nil),               // 38: sandbox.v3.ListWorkspacesResponse
-	(*timestamppb.Timestamp)(nil),                // 39: google.protobuf.Timestamp
-	(*ReadTool)(nil),                             // 40: sandbox.v3.ReadTool
-	(*WriteTool)(nil),                            // 41: sandbox.v3.WriteTool
-	(*EditTool)(nil),                             // 42: sandbox.v3.EditTool
-	(*BashTool)(nil),                             // 43: sandbox.v3.BashTool
+	(*WorkspaceInventoryEntry)(nil),              // 39: sandbox.v3.WorkspaceInventoryEntry
+	(*WorkspaceSessionBinding)(nil),              // 40: sandbox.v3.WorkspaceSessionBinding
+	(*timestamppb.Timestamp)(nil),                // 41: google.protobuf.Timestamp
+	(*ReadTool)(nil),                             // 42: sandbox.v3.ReadTool
+	(*WriteTool)(nil),                            // 43: sandbox.v3.WriteTool
+	(*EditTool)(nil),                             // 44: sandbox.v3.EditTool
+	(*BashTool)(nil),                             // 45: sandbox.v3.BashTool
 }
 var file_sandbox_v3_workspace_lifecycle_proto_depIdxs = []int32{
 	4,  // 0: sandbox.v3.BindSessionWorkspaceRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	39, // 1: sandbox.v3.OwnedWorkspace.last_activity_at:type_name -> google.protobuf.Timestamp
+	41, // 1: sandbox.v3.OwnedWorkspace.last_activity_at:type_name -> google.protobuf.Timestamp
 	8,  // 2: sandbox.v3.ListOwnedWorkspacesResponse.workspaces:type_name -> sandbox.v3.OwnedWorkspace
 	4,  // 3: sandbox.v3.WorkspaceView.scope:type_name -> sandbox.v3.WorkspaceScope
 	0,  // 4: sandbox.v3.WorkspaceView.phase:type_name -> sandbox.v3.WorkspacePhase
 	1,  // 5: sandbox.v3.WorkspaceView.save_state:type_name -> sandbox.v3.WorkspaceSaveState
-	39, // 6: sandbox.v3.WorkspaceView.last_activity_at:type_name -> google.protobuf.Timestamp
-	39, // 7: sandbox.v3.WorkspaceView.idle_deadline:type_name -> google.protobuf.Timestamp
-	39, // 8: sandbox.v3.WorkspaceView.sleep_deadline:type_name -> google.protobuf.Timestamp
-	39, // 9: sandbox.v3.WorkspaceView.lease_deadline:type_name -> google.protobuf.Timestamp
-	39, // 10: sandbox.v3.WorkspaceView.last_saved_at:type_name -> google.protobuf.Timestamp
+	41, // 6: sandbox.v3.WorkspaceView.last_activity_at:type_name -> google.protobuf.Timestamp
+	41, // 7: sandbox.v3.WorkspaceView.idle_deadline:type_name -> google.protobuf.Timestamp
+	41, // 8: sandbox.v3.WorkspaceView.sleep_deadline:type_name -> google.protobuf.Timestamp
+	41, // 9: sandbox.v3.WorkspaceView.lease_deadline:type_name -> google.protobuf.Timestamp
+	41, // 10: sandbox.v3.WorkspaceView.last_saved_at:type_name -> google.protobuf.Timestamp
 	26, // 11: sandbox.v3.WorkspaceView.effective_policy:type_name -> sandbox.v3.WorkspacePolicy
 	4,  // 12: sandbox.v3.GetWorkspaceRequest.scope:type_name -> sandbox.v3.WorkspaceScope
 	10, // 13: sandbox.v3.GetWorkspaceResponse.workspace:type_name -> sandbox.v3.WorkspaceView
@@ -2997,20 +3161,20 @@ var file_sandbox_v3_workspace_lifecycle_proto_depIdxs = []int32{
 	4,  // 19: sandbox.v3.WorkspaceOperation.scope:type_name -> sandbox.v3.WorkspaceScope
 	2,  // 20: sandbox.v3.WorkspaceOperation.action:type_name -> sandbox.v3.WorkspaceAction
 	3,  // 21: sandbox.v3.WorkspaceOperation.state:type_name -> sandbox.v3.WorkspaceOperationState
-	39, // 22: sandbox.v3.WorkspaceOperation.created_at:type_name -> google.protobuf.Timestamp
-	39, // 23: sandbox.v3.WorkspaceOperation.completed_at:type_name -> google.protobuf.Timestamp
+	41, // 22: sandbox.v3.WorkspaceOperation.created_at:type_name -> google.protobuf.Timestamp
+	41, // 23: sandbox.v3.WorkspaceOperation.completed_at:type_name -> google.protobuf.Timestamp
 	4,  // 24: sandbox.v3.BeginWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	39, // 25: sandbox.v3.BeginWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
+	41, // 25: sandbox.v3.BeginWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
 	4,  // 26: sandbox.v3.RenewWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	39, // 27: sandbox.v3.RenewWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
+	41, // 27: sandbox.v3.RenewWorkspaceTaskResponse.expires_at:type_name -> google.protobuf.Timestamp
 	4,  // 28: sandbox.v3.EndWorkspaceTaskRequest.scope:type_name -> sandbox.v3.WorkspaceScope
 	4,  // 29: sandbox.v3.ExecuteWorkspaceToolRequest.scope:type_name -> sandbox.v3.WorkspaceScope
-	40, // 30: sandbox.v3.ExecuteWorkspaceToolRequest.read:type_name -> sandbox.v3.ReadTool
-	41, // 31: sandbox.v3.ExecuteWorkspaceToolRequest.write:type_name -> sandbox.v3.WriteTool
-	42, // 32: sandbox.v3.ExecuteWorkspaceToolRequest.edit:type_name -> sandbox.v3.EditTool
-	43, // 33: sandbox.v3.ExecuteWorkspaceToolRequest.bash:type_name -> sandbox.v3.BashTool
+	42, // 30: sandbox.v3.ExecuteWorkspaceToolRequest.read:type_name -> sandbox.v3.ReadTool
+	43, // 31: sandbox.v3.ExecuteWorkspaceToolRequest.write:type_name -> sandbox.v3.WriteTool
+	44, // 32: sandbox.v3.ExecuteWorkspaceToolRequest.edit:type_name -> sandbox.v3.EditTool
+	45, // 33: sandbox.v3.ExecuteWorkspaceToolRequest.bash:type_name -> sandbox.v3.BashTool
 	26, // 34: sandbox.v3.WorkspacePolicyRevision.policy:type_name -> sandbox.v3.WorkspacePolicy
-	39, // 35: sandbox.v3.WorkspacePolicyRevision.created_at:type_name -> google.protobuf.Timestamp
+	41, // 35: sandbox.v3.WorkspacePolicyRevision.created_at:type_name -> google.protobuf.Timestamp
 	27, // 36: sandbox.v3.GetWorkspacePolicyResponse.current:type_name -> sandbox.v3.WorkspacePolicyRevision
 	28, // 37: sandbox.v3.GetWorkspacePolicyResponse.bounds:type_name -> sandbox.v3.WorkspacePolicyBound
 	26, // 38: sandbox.v3.UpdateWorkspacePolicyRequest.policy:type_name -> sandbox.v3.WorkspacePolicy
@@ -3018,39 +3182,45 @@ var file_sandbox_v3_workspace_lifecycle_proto_depIdxs = []int32{
 	27, // 40: sandbox.v3.ListWorkspacePolicyRevisionsResponse.revisions:type_name -> sandbox.v3.WorkspacePolicyRevision
 	27, // 41: sandbox.v3.RollbackWorkspacePolicyResponse.revision:type_name -> sandbox.v3.WorkspacePolicyRevision
 	10, // 42: sandbox.v3.ListWorkspacesResponse.workspaces:type_name -> sandbox.v3.WorkspaceView
-	5,  // 43: sandbox.v3.WorkspaceLifecycleService.BindSessionWorkspace:input_type -> sandbox.v3.BindSessionWorkspaceRequest
-	7,  // 44: sandbox.v3.WorkspaceLifecycleService.ListOwnedWorkspaces:input_type -> sandbox.v3.ListOwnedWorkspacesRequest
-	11, // 45: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:input_type -> sandbox.v3.GetWorkspaceRequest
-	13, // 46: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:input_type -> sandbox.v3.RequestWorkspaceActionRequest
-	15, // 47: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:input_type -> sandbox.v3.GetWorkspaceOperationRequest
-	18, // 48: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:input_type -> sandbox.v3.BeginWorkspaceTaskRequest
-	20, // 49: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:input_type -> sandbox.v3.RenewWorkspaceTaskRequest
-	22, // 50: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:input_type -> sandbox.v3.EndWorkspaceTaskRequest
-	24, // 51: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:input_type -> sandbox.v3.ExecuteWorkspaceToolRequest
-	29, // 52: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:input_type -> sandbox.v3.GetWorkspacePolicyRequest
-	31, // 53: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:input_type -> sandbox.v3.UpdateWorkspacePolicyRequest
-	33, // 54: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:input_type -> sandbox.v3.ListWorkspacePolicyRevisionsRequest
-	35, // 55: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:input_type -> sandbox.v3.RollbackWorkspacePolicyRequest
-	37, // 56: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:input_type -> sandbox.v3.ListWorkspacesRequest
-	6,  // 57: sandbox.v3.WorkspaceLifecycleService.BindSessionWorkspace:output_type -> sandbox.v3.BindSessionWorkspaceResponse
-	9,  // 58: sandbox.v3.WorkspaceLifecycleService.ListOwnedWorkspaces:output_type -> sandbox.v3.ListOwnedWorkspacesResponse
-	12, // 59: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:output_type -> sandbox.v3.GetWorkspaceResponse
-	14, // 60: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:output_type -> sandbox.v3.RequestWorkspaceActionResponse
-	16, // 61: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:output_type -> sandbox.v3.GetWorkspaceOperationResponse
-	19, // 62: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:output_type -> sandbox.v3.BeginWorkspaceTaskResponse
-	21, // 63: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:output_type -> sandbox.v3.RenewWorkspaceTaskResponse
-	23, // 64: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:output_type -> sandbox.v3.EndWorkspaceTaskResponse
-	25, // 65: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:output_type -> sandbox.v3.ExecuteWorkspaceToolResponse
-	30, // 66: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:output_type -> sandbox.v3.GetWorkspacePolicyResponse
-	32, // 67: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:output_type -> sandbox.v3.UpdateWorkspacePolicyResponse
-	34, // 68: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:output_type -> sandbox.v3.ListWorkspacePolicyRevisionsResponse
-	36, // 69: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:output_type -> sandbox.v3.RollbackWorkspacePolicyResponse
-	38, // 70: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:output_type -> sandbox.v3.ListWorkspacesResponse
-	57, // [57:71] is the sub-list for method output_type
-	43, // [43:57] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	39, // 43: sandbox.v3.ListWorkspacesResponse.entries:type_name -> sandbox.v3.WorkspaceInventoryEntry
+	10, // 44: sandbox.v3.WorkspaceInventoryEntry.workspace:type_name -> sandbox.v3.WorkspaceView
+	41, // 45: sandbox.v3.WorkspaceInventoryEntry.run_started_at:type_name -> google.protobuf.Timestamp
+	41, // 46: sandbox.v3.WorkspaceInventoryEntry.paused_at:type_name -> google.protobuf.Timestamp
+	40, // 47: sandbox.v3.WorkspaceInventoryEntry.sessions:type_name -> sandbox.v3.WorkspaceSessionBinding
+	41, // 48: sandbox.v3.WorkspaceSessionBinding.ended_at:type_name -> google.protobuf.Timestamp
+	5,  // 49: sandbox.v3.WorkspaceLifecycleService.BindSessionWorkspace:input_type -> sandbox.v3.BindSessionWorkspaceRequest
+	7,  // 50: sandbox.v3.WorkspaceLifecycleService.ListOwnedWorkspaces:input_type -> sandbox.v3.ListOwnedWorkspacesRequest
+	11, // 51: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:input_type -> sandbox.v3.GetWorkspaceRequest
+	13, // 52: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:input_type -> sandbox.v3.RequestWorkspaceActionRequest
+	15, // 53: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:input_type -> sandbox.v3.GetWorkspaceOperationRequest
+	18, // 54: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:input_type -> sandbox.v3.BeginWorkspaceTaskRequest
+	20, // 55: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:input_type -> sandbox.v3.RenewWorkspaceTaskRequest
+	22, // 56: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:input_type -> sandbox.v3.EndWorkspaceTaskRequest
+	24, // 57: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:input_type -> sandbox.v3.ExecuteWorkspaceToolRequest
+	29, // 58: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:input_type -> sandbox.v3.GetWorkspacePolicyRequest
+	31, // 59: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:input_type -> sandbox.v3.UpdateWorkspacePolicyRequest
+	33, // 60: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:input_type -> sandbox.v3.ListWorkspacePolicyRevisionsRequest
+	35, // 61: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:input_type -> sandbox.v3.RollbackWorkspacePolicyRequest
+	37, // 62: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:input_type -> sandbox.v3.ListWorkspacesRequest
+	6,  // 63: sandbox.v3.WorkspaceLifecycleService.BindSessionWorkspace:output_type -> sandbox.v3.BindSessionWorkspaceResponse
+	9,  // 64: sandbox.v3.WorkspaceLifecycleService.ListOwnedWorkspaces:output_type -> sandbox.v3.ListOwnedWorkspacesResponse
+	12, // 65: sandbox.v3.WorkspaceLifecycleService.GetWorkspace:output_type -> sandbox.v3.GetWorkspaceResponse
+	14, // 66: sandbox.v3.WorkspaceLifecycleService.RequestWorkspaceAction:output_type -> sandbox.v3.RequestWorkspaceActionResponse
+	16, // 67: sandbox.v3.WorkspaceLifecycleService.GetWorkspaceOperation:output_type -> sandbox.v3.GetWorkspaceOperationResponse
+	19, // 68: sandbox.v3.WorkspaceLifecycleService.BeginWorkspaceTask:output_type -> sandbox.v3.BeginWorkspaceTaskResponse
+	21, // 69: sandbox.v3.WorkspaceLifecycleService.RenewWorkspaceTask:output_type -> sandbox.v3.RenewWorkspaceTaskResponse
+	23, // 70: sandbox.v3.WorkspaceLifecycleService.EndWorkspaceTask:output_type -> sandbox.v3.EndWorkspaceTaskResponse
+	25, // 71: sandbox.v3.WorkspaceLifecycleService.ExecuteWorkspaceTool:output_type -> sandbox.v3.ExecuteWorkspaceToolResponse
+	30, // 72: sandbox.v3.WorkspaceLifecycleService.GetWorkspacePolicy:output_type -> sandbox.v3.GetWorkspacePolicyResponse
+	32, // 73: sandbox.v3.WorkspaceLifecycleService.UpdateWorkspacePolicy:output_type -> sandbox.v3.UpdateWorkspacePolicyResponse
+	34, // 74: sandbox.v3.WorkspaceLifecycleService.ListWorkspacePolicyRevisions:output_type -> sandbox.v3.ListWorkspacePolicyRevisionsResponse
+	36, // 75: sandbox.v3.WorkspaceLifecycleService.RollbackWorkspacePolicy:output_type -> sandbox.v3.RollbackWorkspacePolicyResponse
+	38, // 76: sandbox.v3.WorkspaceLifecycleService.ListWorkspaces:output_type -> sandbox.v3.ListWorkspacesResponse
+	63, // [63:77] is the sub-list for method output_type
+	49, // [49:63] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_sandbox_v3_workspace_lifecycle_proto_init() }
@@ -3072,7 +3242,7 @@ func file_sandbox_v3_workspace_lifecycle_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sandbox_v3_workspace_lifecycle_proto_rawDesc), len(file_sandbox_v3_workspace_lifecycle_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   35,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
