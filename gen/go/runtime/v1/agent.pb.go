@@ -223,9 +223,9 @@ func (x *CreateSessionResponse) GetSessionId() string {
 	return ""
 }
 
-// Switches the live session's file-access mode. The session-manager owns the
-// durable value and calls this after persisting it; a session that is not live
-// is a no-op because the next CreateSession supplies the stored mode.
+// Switches the live session's file-access mode. The gateway applies the switch
+// here and persists it in the session-manager; a session that is not live is a
+// no-op because the next CreateSession supplies the stored mode.
 type SetSessionPermissionRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	SessionId      string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
