@@ -512,6 +512,7 @@ type ChatRequest struct {
 	Content       string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
 	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                   // ownership enforced when set
 	ThinkingMode  string                 `protobuf:"bytes,4,opt,name=thinking_mode,json=thinkingMode,proto3" json:"thinking_mode,omitempty"` // empty = session mode; off = disable for this turn only
+	Attachments   []*ProjectAttachment   `protobuf:"bytes,5,rep,name=attachments,proto3" json:"attachments,omitempty"`                       // staged project files imported for this turn
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -574,6 +575,75 @@ func (x *ChatRequest) GetThinkingMode() string {
 	return ""
 }
 
+func (x *ChatRequest) GetAttachments() []*ProjectAttachment {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
+// One project file imported from an upload batch. The name is the relative
+// path shown in the UI; the path is the resolved sandbox path the agent reads.
+type ProjectAttachment struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	Size          int64                  `protobuf:"varint,3,opt,name=size,proto3" json:"size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProjectAttachment) Reset() {
+	*x = ProjectAttachment{}
+	mi := &file_runtime_v1_agent_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProjectAttachment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProjectAttachment) ProtoMessage() {}
+
+func (x *ProjectAttachment) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_v1_agent_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProjectAttachment.ProtoReflect.Descriptor instead.
+func (*ProjectAttachment) Descriptor() ([]byte, []int) {
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ProjectAttachment) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ProjectAttachment) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *ProjectAttachment) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
 type Session struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -587,7 +657,7 @@ type Session struct {
 
 func (x *Session) Reset() {
 	*x = Session{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[10]
+	mi := &file_runtime_v1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -599,7 +669,7 @@ func (x *Session) String() string {
 func (*Session) ProtoMessage() {}
 
 func (x *Session) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[10]
+	mi := &file_runtime_v1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -612,7 +682,7 @@ func (x *Session) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Session.ProtoReflect.Descriptor instead.
 func (*Session) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{10}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Session) GetId() string {
@@ -668,7 +738,7 @@ type ChatResponse struct {
 
 func (x *ChatResponse) Reset() {
 	*x = ChatResponse{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[11]
+	mi := &file_runtime_v1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -680,7 +750,7 @@ func (x *ChatResponse) String() string {
 func (*ChatResponse) ProtoMessage() {}
 
 func (x *ChatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[11]
+	mi := &file_runtime_v1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -693,7 +763,7 @@ func (x *ChatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatResponse.ProtoReflect.Descriptor instead.
 func (*ChatResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{11}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ChatResponse) GetEvent() isChatResponse_Event {
@@ -791,7 +861,7 @@ type TextDelta struct {
 
 func (x *TextDelta) Reset() {
 	*x = TextDelta{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[12]
+	mi := &file_runtime_v1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -803,7 +873,7 @@ func (x *TextDelta) String() string {
 func (*TextDelta) ProtoMessage() {}
 
 func (x *TextDelta) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[12]
+	mi := &file_runtime_v1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -816,7 +886,7 @@ func (x *TextDelta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TextDelta.ProtoReflect.Descriptor instead.
 func (*TextDelta) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{12}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *TextDelta) GetDelta() string {
@@ -836,7 +906,7 @@ type ToolCall struct {
 
 func (x *ToolCall) Reset() {
 	*x = ToolCall{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[13]
+	mi := &file_runtime_v1_agent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -848,7 +918,7 @@ func (x *ToolCall) String() string {
 func (*ToolCall) ProtoMessage() {}
 
 func (x *ToolCall) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[13]
+	mi := &file_runtime_v1_agent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -861,7 +931,7 @@ func (x *ToolCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCall.ProtoReflect.Descriptor instead.
 func (*ToolCall) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{13}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ToolCall) GetTool() string {
@@ -890,7 +960,7 @@ type ToolResult struct {
 
 func (x *ToolResult) Reset() {
 	*x = ToolResult{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[14]
+	mi := &file_runtime_v1_agent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -902,7 +972,7 @@ func (x *ToolResult) String() string {
 func (*ToolResult) ProtoMessage() {}
 
 func (x *ToolResult) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[14]
+	mi := &file_runtime_v1_agent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -915,7 +985,7 @@ func (x *ToolResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolResult.ProtoReflect.Descriptor instead.
 func (*ToolResult) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{14}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ToolResult) GetTool() string {
@@ -956,7 +1026,7 @@ type Error struct {
 
 func (x *Error) Reset() {
 	*x = Error{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[15]
+	mi := &file_runtime_v1_agent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -968,7 +1038,7 @@ func (x *Error) String() string {
 func (*Error) ProtoMessage() {}
 
 func (x *Error) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[15]
+	mi := &file_runtime_v1_agent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -981,7 +1051,7 @@ func (x *Error) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Error.ProtoReflect.Descriptor instead.
 func (*Error) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{15}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Error) GetMessage() string {
@@ -1008,7 +1078,7 @@ type Done struct {
 
 func (x *Done) Reset() {
 	*x = Done{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[16]
+	mi := &file_runtime_v1_agent_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1020,7 +1090,7 @@ func (x *Done) String() string {
 func (*Done) ProtoMessage() {}
 
 func (x *Done) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[16]
+	mi := &file_runtime_v1_agent_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1033,7 +1103,7 @@ func (x *Done) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Done.ProtoReflect.Descriptor instead.
 func (*Done) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{16}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Done) GetInputTokens() int64 {
@@ -1087,13 +1157,18 @@ const file_runtime_v1_agent_proto_rawDesc = "" +
 	"\x13ListSessionsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"G\n" +
 	"\x14ListSessionsResponse\x12/\n" +
-	"\bsessions\x18\x01 \x03(\v2\x13.runtime.v1.SessionR\bsessions\"\x84\x01\n" +
+	"\bsessions\x18\x01 \x03(\v2\x13.runtime.v1.SessionR\bsessions\"\xc5\x01\n" +
 	"\vChatRequest\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\x17\n" +
 	"\auser_id\x18\x03 \x01(\tR\x06userId\x12#\n" +
-	"\rthinking_mode\x18\x04 \x01(\tR\fthinkingMode\"\x8a\x01\n" +
+	"\rthinking_mode\x18\x04 \x01(\tR\fthinkingMode\x12?\n" +
+	"\vattachments\x18\x05 \x03(\v2\x1d.runtime.v1.ProjectAttachmentR\vattachments\"O\n" +
+	"\x11ProjectAttachment\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x12\n" +
+	"\x04size\x18\x03 \x01(\x03R\x04size\"\x8a\x01\n" +
 	"\aSession\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x16\n" +
@@ -1148,7 +1223,7 @@ func file_runtime_v1_agent_proto_rawDescGZIP() []byte {
 	return file_runtime_v1_agent_proto_rawDescData
 }
 
-var file_runtime_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_runtime_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_runtime_v1_agent_proto_goTypes = []any{
 	(*CreateSessionRequest)(nil),         // 0: runtime.v1.CreateSessionRequest
 	(*LlmConfig)(nil),                    // 1: runtime.v1.LlmConfig
@@ -1160,38 +1235,40 @@ var file_runtime_v1_agent_proto_goTypes = []any{
 	(*ListSessionsRequest)(nil),          // 7: runtime.v1.ListSessionsRequest
 	(*ListSessionsResponse)(nil),         // 8: runtime.v1.ListSessionsResponse
 	(*ChatRequest)(nil),                  // 9: runtime.v1.ChatRequest
-	(*Session)(nil),                      // 10: runtime.v1.Session
-	(*ChatResponse)(nil),                 // 11: runtime.v1.ChatResponse
-	(*TextDelta)(nil),                    // 12: runtime.v1.TextDelta
-	(*ToolCall)(nil),                     // 13: runtime.v1.ToolCall
-	(*ToolResult)(nil),                   // 14: runtime.v1.ToolResult
-	(*Error)(nil),                        // 15: runtime.v1.Error
-	(*Done)(nil),                         // 16: runtime.v1.Done
+	(*ProjectAttachment)(nil),            // 10: runtime.v1.ProjectAttachment
+	(*Session)(nil),                      // 11: runtime.v1.Session
+	(*ChatResponse)(nil),                 // 12: runtime.v1.ChatResponse
+	(*TextDelta)(nil),                    // 13: runtime.v1.TextDelta
+	(*ToolCall)(nil),                     // 14: runtime.v1.ToolCall
+	(*ToolResult)(nil),                   // 15: runtime.v1.ToolResult
+	(*Error)(nil),                        // 16: runtime.v1.Error
+	(*Done)(nil),                         // 17: runtime.v1.Done
 }
 var file_runtime_v1_agent_proto_depIdxs = []int32{
 	1,  // 0: runtime.v1.CreateSessionRequest.llm:type_name -> runtime.v1.LlmConfig
 	1,  // 1: runtime.v1.CreateSessionRequest.title_llm:type_name -> runtime.v1.LlmConfig
-	10, // 2: runtime.v1.ListSessionsResponse.sessions:type_name -> runtime.v1.Session
-	12, // 3: runtime.v1.ChatResponse.text_delta:type_name -> runtime.v1.TextDelta
-	13, // 4: runtime.v1.ChatResponse.tool_call:type_name -> runtime.v1.ToolCall
-	14, // 5: runtime.v1.ChatResponse.tool_result:type_name -> runtime.v1.ToolResult
-	15, // 6: runtime.v1.ChatResponse.error:type_name -> runtime.v1.Error
-	16, // 7: runtime.v1.ChatResponse.done:type_name -> runtime.v1.Done
-	0,  // 8: runtime.v1.AgentService.CreateSession:input_type -> runtime.v1.CreateSessionRequest
-	3,  // 9: runtime.v1.AgentService.SetSessionPermission:input_type -> runtime.v1.SetSessionPermissionRequest
-	5,  // 10: runtime.v1.AgentService.EndSession:input_type -> runtime.v1.EndSessionRequest
-	7,  // 11: runtime.v1.AgentService.ListSessions:input_type -> runtime.v1.ListSessionsRequest
-	9,  // 12: runtime.v1.AgentService.Chat:input_type -> runtime.v1.ChatRequest
-	2,  // 13: runtime.v1.AgentService.CreateSession:output_type -> runtime.v1.CreateSessionResponse
-	4,  // 14: runtime.v1.AgentService.SetSessionPermission:output_type -> runtime.v1.SetSessionPermissionResponse
-	6,  // 15: runtime.v1.AgentService.EndSession:output_type -> runtime.v1.EndSessionResponse
-	8,  // 16: runtime.v1.AgentService.ListSessions:output_type -> runtime.v1.ListSessionsResponse
-	11, // 17: runtime.v1.AgentService.Chat:output_type -> runtime.v1.ChatResponse
-	13, // [13:18] is the sub-list for method output_type
-	8,  // [8:13] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	11, // 2: runtime.v1.ListSessionsResponse.sessions:type_name -> runtime.v1.Session
+	10, // 3: runtime.v1.ChatRequest.attachments:type_name -> runtime.v1.ProjectAttachment
+	13, // 4: runtime.v1.ChatResponse.text_delta:type_name -> runtime.v1.TextDelta
+	14, // 5: runtime.v1.ChatResponse.tool_call:type_name -> runtime.v1.ToolCall
+	15, // 6: runtime.v1.ChatResponse.tool_result:type_name -> runtime.v1.ToolResult
+	16, // 7: runtime.v1.ChatResponse.error:type_name -> runtime.v1.Error
+	17, // 8: runtime.v1.ChatResponse.done:type_name -> runtime.v1.Done
+	0,  // 9: runtime.v1.AgentService.CreateSession:input_type -> runtime.v1.CreateSessionRequest
+	3,  // 10: runtime.v1.AgentService.SetSessionPermission:input_type -> runtime.v1.SetSessionPermissionRequest
+	5,  // 11: runtime.v1.AgentService.EndSession:input_type -> runtime.v1.EndSessionRequest
+	7,  // 12: runtime.v1.AgentService.ListSessions:input_type -> runtime.v1.ListSessionsRequest
+	9,  // 13: runtime.v1.AgentService.Chat:input_type -> runtime.v1.ChatRequest
+	2,  // 14: runtime.v1.AgentService.CreateSession:output_type -> runtime.v1.CreateSessionResponse
+	4,  // 15: runtime.v1.AgentService.SetSessionPermission:output_type -> runtime.v1.SetSessionPermissionResponse
+	6,  // 16: runtime.v1.AgentService.EndSession:output_type -> runtime.v1.EndSessionResponse
+	8,  // 17: runtime.v1.AgentService.ListSessions:output_type -> runtime.v1.ListSessionsResponse
+	12, // 18: runtime.v1.AgentService.Chat:output_type -> runtime.v1.ChatResponse
+	14, // [14:19] is the sub-list for method output_type
+	9,  // [9:14] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_runtime_v1_agent_proto_init() }
@@ -1199,7 +1276,7 @@ func file_runtime_v1_agent_proto_init() {
 	if File_runtime_v1_agent_proto != nil {
 		return
 	}
-	file_runtime_v1_agent_proto_msgTypes[11].OneofWrappers = []any{
+	file_runtime_v1_agent_proto_msgTypes[12].OneofWrappers = []any{
 		(*ChatResponse_TextDelta)(nil),
 		(*ChatResponse_ToolCall)(nil),
 		(*ChatResponse_ToolResult)(nil),
@@ -1212,7 +1289,7 @@ func file_runtime_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_runtime_v1_agent_proto_rawDesc), len(file_runtime_v1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
