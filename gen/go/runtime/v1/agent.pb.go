@@ -33,7 +33,8 @@ type CreateSessionRequest struct {
 	Tools []string `protobuf:"bytes,5,rep,name=tools,proto3" json:"tools,omitempty"` // optional; empty = all built-in tools
 	// (read, write, bash, edit); unknown names are
 	// rejected with INVALID_ARGUMENT
-	PermissionMode string `protobuf:"bytes,6,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write; empty = workspace-write
+	PermissionMode string     `protobuf:"bytes,6,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write; empty = workspace-write
+	TitleLlm       *LlmConfig `protobuf:"bytes,7,opt,name=title_llm,json=titleLlm,proto3" json:"title_llm,omitempty"`                   // optional platform title-generation model; empty = use the session llm
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -108,6 +109,13 @@ func (x *CreateSessionRequest) GetPermissionMode() string {
 		return x.PermissionMode
 	}
 	return ""
+}
+
+func (x *CreateSessionRequest) GetTitleLlm() *LlmConfig {
+	if x != nil {
+		return x.TitleLlm
+	}
+	return nil
 }
 
 // LlmConfig points at any OpenAI-compatible endpoint.
@@ -1047,7 +1055,7 @@ var File_runtime_v1_agent_proto protoreflect.FileDescriptor
 const file_runtime_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"\x16runtime/v1/agent.proto\x12\n" +
-	"runtime.v1\"\xdb\x01\n" +
+	"runtime.v1\"\x8f\x02\n" +
 	"\x14CreateSessionRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12'\n" +
 	"\x03llm\x18\x02 \x01(\v2\x15.runtime.v1.LlmConfigR\x03llm\x12\x1d\n" +
@@ -1055,7 +1063,8 @@ const file_runtime_v1_agent_proto_rawDesc = "" +
 	"session_id\x18\x03 \x01(\tR\tsessionId\x12#\n" +
 	"\rsystem_prompt\x18\x04 \x01(\tR\fsystemPrompt\x12\x14\n" +
 	"\x05tools\x18\x05 \x03(\tR\x05tools\x12'\n" +
-	"\x0fpermission_mode\x18\x06 \x01(\tR\x0epermissionMode\"z\n" +
+	"\x0fpermission_mode\x18\x06 \x01(\tR\x0epermissionMode\x122\n" +
+	"\ttitle_llm\x18\a \x01(\v2\x15.runtime.v1.LlmConfigR\btitleLlm\"z\n" +
 	"\tLlmConfig\x12\x17\n" +
 	"\aapi_key\x18\x01 \x01(\tR\x06apiKey\x12\x19\n" +
 	"\bbase_url\x18\x02 \x01(\tR\abaseUrl\x12\x14\n" +
@@ -1161,27 +1170,28 @@ var file_runtime_v1_agent_proto_goTypes = []any{
 }
 var file_runtime_v1_agent_proto_depIdxs = []int32{
 	1,  // 0: runtime.v1.CreateSessionRequest.llm:type_name -> runtime.v1.LlmConfig
-	10, // 1: runtime.v1.ListSessionsResponse.sessions:type_name -> runtime.v1.Session
-	12, // 2: runtime.v1.ChatResponse.text_delta:type_name -> runtime.v1.TextDelta
-	13, // 3: runtime.v1.ChatResponse.tool_call:type_name -> runtime.v1.ToolCall
-	14, // 4: runtime.v1.ChatResponse.tool_result:type_name -> runtime.v1.ToolResult
-	15, // 5: runtime.v1.ChatResponse.error:type_name -> runtime.v1.Error
-	16, // 6: runtime.v1.ChatResponse.done:type_name -> runtime.v1.Done
-	0,  // 7: runtime.v1.AgentService.CreateSession:input_type -> runtime.v1.CreateSessionRequest
-	3,  // 8: runtime.v1.AgentService.SetSessionPermission:input_type -> runtime.v1.SetSessionPermissionRequest
-	5,  // 9: runtime.v1.AgentService.EndSession:input_type -> runtime.v1.EndSessionRequest
-	7,  // 10: runtime.v1.AgentService.ListSessions:input_type -> runtime.v1.ListSessionsRequest
-	9,  // 11: runtime.v1.AgentService.Chat:input_type -> runtime.v1.ChatRequest
-	2,  // 12: runtime.v1.AgentService.CreateSession:output_type -> runtime.v1.CreateSessionResponse
-	4,  // 13: runtime.v1.AgentService.SetSessionPermission:output_type -> runtime.v1.SetSessionPermissionResponse
-	6,  // 14: runtime.v1.AgentService.EndSession:output_type -> runtime.v1.EndSessionResponse
-	8,  // 15: runtime.v1.AgentService.ListSessions:output_type -> runtime.v1.ListSessionsResponse
-	11, // 16: runtime.v1.AgentService.Chat:output_type -> runtime.v1.ChatResponse
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	1,  // 1: runtime.v1.CreateSessionRequest.title_llm:type_name -> runtime.v1.LlmConfig
+	10, // 2: runtime.v1.ListSessionsResponse.sessions:type_name -> runtime.v1.Session
+	12, // 3: runtime.v1.ChatResponse.text_delta:type_name -> runtime.v1.TextDelta
+	13, // 4: runtime.v1.ChatResponse.tool_call:type_name -> runtime.v1.ToolCall
+	14, // 5: runtime.v1.ChatResponse.tool_result:type_name -> runtime.v1.ToolResult
+	15, // 6: runtime.v1.ChatResponse.error:type_name -> runtime.v1.Error
+	16, // 7: runtime.v1.ChatResponse.done:type_name -> runtime.v1.Done
+	0,  // 8: runtime.v1.AgentService.CreateSession:input_type -> runtime.v1.CreateSessionRequest
+	3,  // 9: runtime.v1.AgentService.SetSessionPermission:input_type -> runtime.v1.SetSessionPermissionRequest
+	5,  // 10: runtime.v1.AgentService.EndSession:input_type -> runtime.v1.EndSessionRequest
+	7,  // 11: runtime.v1.AgentService.ListSessions:input_type -> runtime.v1.ListSessionsRequest
+	9,  // 12: runtime.v1.AgentService.Chat:input_type -> runtime.v1.ChatRequest
+	2,  // 13: runtime.v1.AgentService.CreateSession:output_type -> runtime.v1.CreateSessionResponse
+	4,  // 14: runtime.v1.AgentService.SetSessionPermission:output_type -> runtime.v1.SetSessionPermissionResponse
+	6,  // 15: runtime.v1.AgentService.EndSession:output_type -> runtime.v1.EndSessionResponse
+	8,  // 16: runtime.v1.AgentService.ListSessions:output_type -> runtime.v1.ListSessionsResponse
+	11, // 17: runtime.v1.AgentService.Chat:output_type -> runtime.v1.ChatResponse
+	13, // [13:18] is the sub-list for method output_type
+	8,  // [8:13] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_runtime_v1_agent_proto_init() }
