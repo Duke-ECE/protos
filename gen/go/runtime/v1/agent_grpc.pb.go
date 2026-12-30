@@ -19,10 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_CreateSession_FullMethodName = "/runtime.v1.AgentService/CreateSession"
-	AgentService_EndSession_FullMethodName    = "/runtime.v1.AgentService/EndSession"
-	AgentService_ListSessions_FullMethodName  = "/runtime.v1.AgentService/ListSessions"
-	AgentService_Chat_FullMethodName          = "/runtime.v1.AgentService/Chat"
+	AgentService_CreateSession_FullMethodName        = "/runtime.v1.AgentService/CreateSession"
+	AgentService_SetSessionPermission_FullMethodName = "/runtime.v1.AgentService/SetSessionPermission"
+	AgentService_EndSession_FullMethodName           = "/runtime.v1.AgentService/EndSession"
+	AgentService_ListSessions_FullMethodName         = "/runtime.v1.AgentService/ListSessions"
+	AgentService_Chat_FullMethodName                 = "/runtime.v1.AgentService/Chat"
 )
 
 // AgentServiceClient is the client API for AgentService service.
@@ -33,6 +34,7 @@ const (
 // the web backend proxies browser traffic (HTTP/SSE) to this service.
 type AgentServiceClient interface {
 	CreateSession(ctx context.Context, in *CreateSessionRequest, opts ...grpc.CallOption) (*CreateSessionResponse, error)
+	SetSessionPermission(ctx context.Context, in *SetSessionPermissionRequest, opts ...grpc.CallOption) (*SetSessionPermissionResponse, error)
 	EndSession(ctx context.Context, in *EndSessionRequest, opts ...grpc.CallOption) (*EndSessionResponse, error)
 	ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*ListSessionsResponse, error)
 	Chat(ctx context.Context, in *ChatRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ChatResponse], error)
@@ -50,6 +52,16 @@ func (c *agentServiceClient) CreateSession(ctx context.Context, in *CreateSessio
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateSessionResponse)
 	err := c.cc.Invoke(ctx, AgentService_CreateSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentServiceClient) SetSessionPermission(ctx context.Context, in *SetSessionPermissionRequest, opts ...grpc.CallOption) (*SetSessionPermissionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetSessionPermissionResponse)
+	err := c.cc.Invoke(ctx, AgentService_SetSessionPermission_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -103,6 +115,7 @@ type AgentService_ChatClient = grpc.ServerStreamingClient[ChatResponse]
 // the web backend proxies browser traffic (HTTP/SSE) to this service.
 type AgentServiceServer interface {
 	CreateSession(context.Context, *CreateSessionRequest) (*CreateSessionResponse, error)
+	SetSessionPermission(context.Context, *SetSessionPermissionRequest) (*SetSessionPermissionResponse, error)
 	EndSession(context.Context, *EndSessionRequest) (*EndSessionResponse, error)
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsResponse, error)
 	Chat(*ChatRequest, grpc.ServerStreamingServer[ChatResponse]) error
@@ -118,6 +131,9 @@ type UnimplementedAgentServiceServer struct{}
 
 func (UnimplementedAgentServiceServer) CreateSession(context.Context, *CreateSessionRequest) (*CreateSessionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateSession not implemented")
+}
+func (UnimplementedAgentServiceServer) SetSessionPermission(context.Context, *SetSessionPermissionRequest) (*SetSessionPermissionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetSessionPermission not implemented")
 }
 func (UnimplementedAgentServiceServer) EndSession(context.Context, *EndSessionRequest) (*EndSessionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method EndSession not implemented")
@@ -163,6 +179,24 @@ func _AgentService_CreateSession_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AgentServiceServer).CreateSession(ctx, req.(*CreateSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentService_SetSessionPermission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetSessionPermissionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).SetSessionPermission(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_SetSessionPermission_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).SetSessionPermission(ctx, req.(*SetSessionPermissionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -224,6 +258,10 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateSession",
 			Handler:    _AgentService_CreateSession_Handler,
+		},
+		{
+			MethodName: "SetSessionPermission",
+			Handler:    _AgentService_SetSessionPermission_Handler,
 		},
 		{
 			MethodName: "EndSession",

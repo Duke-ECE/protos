@@ -30,9 +30,12 @@ type CreateSessionRequest struct {
 	SystemPrompt string `protobuf:"bytes,4,opt,name=system_prompt,json=systemPrompt,proto3" json:"system_prompt,omitempty"` // optional; empty = no system prompt (the
 	// platform's default lives in the template
 	// store, not in this server)
-	Tools         []string `protobuf:"bytes,5,rep,name=tools,proto3" json:"tools,omitempty"` // optional; empty = all built-in tools
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Tools []string `protobuf:"bytes,5,rep,name=tools,proto3" json:"tools,omitempty"` // optional; empty = all built-in tools
+	// (read, write, bash, edit); unknown names are
+	// rejected with INVALID_ARGUMENT
+	PermissionMode string `protobuf:"bytes,6,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write; empty = workspace-write
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateSessionRequest) Reset() {
@@ -98,6 +101,13 @@ func (x *CreateSessionRequest) GetTools() []string {
 		return x.Tools
 	}
 	return nil
+}
+
+func (x *CreateSessionRequest) GetPermissionMode() string {
+	if x != nil {
+		return x.PermissionMode
+	}
+	return ""
 }
 
 // LlmConfig points at any OpenAI-compatible endpoint.
@@ -213,6 +223,105 @@ func (x *CreateSessionResponse) GetSessionId() string {
 	return ""
 }
 
+// Switches the live session's file-access mode. The session-manager owns the
+// durable value and calls this after persisting it; a session that is not live
+// is a no-op because the next CreateSession supplies the stored mode.
+type SetSessionPermissionRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SessionId      string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	UserId         string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                         // ownership enforced when set
+	PermissionMode string                 `protobuf:"bytes,3,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SetSessionPermissionRequest) Reset() {
+	*x = SetSessionPermissionRequest{}
+	mi := &file_runtime_v1_agent_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetSessionPermissionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetSessionPermissionRequest) ProtoMessage() {}
+
+func (x *SetSessionPermissionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_v1_agent_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetSessionPermissionRequest.ProtoReflect.Descriptor instead.
+func (*SetSessionPermissionRequest) Descriptor() ([]byte, []int) {
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SetSessionPermissionRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *SetSessionPermissionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SetSessionPermissionRequest) GetPermissionMode() string {
+	if x != nil {
+		return x.PermissionMode
+	}
+	return ""
+}
+
+type SetSessionPermissionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetSessionPermissionResponse) Reset() {
+	*x = SetSessionPermissionResponse{}
+	mi := &file_runtime_v1_agent_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetSessionPermissionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetSessionPermissionResponse) ProtoMessage() {}
+
+func (x *SetSessionPermissionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_v1_agent_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetSessionPermissionResponse.ProtoReflect.Descriptor instead.
+func (*SetSessionPermissionResponse) Descriptor() ([]byte, []int) {
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{4}
+}
+
 type EndSessionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
@@ -223,7 +332,7 @@ type EndSessionRequest struct {
 
 func (x *EndSessionRequest) Reset() {
 	*x = EndSessionRequest{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[3]
+	mi := &file_runtime_v1_agent_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -235,7 +344,7 @@ func (x *EndSessionRequest) String() string {
 func (*EndSessionRequest) ProtoMessage() {}
 
 func (x *EndSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[3]
+	mi := &file_runtime_v1_agent_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -248,7 +357,7 @@ func (x *EndSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndSessionRequest.ProtoReflect.Descriptor instead.
 func (*EndSessionRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{3}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EndSessionRequest) GetSessionId() string {
@@ -273,7 +382,7 @@ type EndSessionResponse struct {
 
 func (x *EndSessionResponse) Reset() {
 	*x = EndSessionResponse{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[4]
+	mi := &file_runtime_v1_agent_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -285,7 +394,7 @@ func (x *EndSessionResponse) String() string {
 func (*EndSessionResponse) ProtoMessage() {}
 
 func (x *EndSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[4]
+	mi := &file_runtime_v1_agent_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -298,7 +407,7 @@ func (x *EndSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndSessionResponse.ProtoReflect.Descriptor instead.
 func (*EndSessionResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{4}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{6}
 }
 
 type ListSessionsRequest struct {
@@ -310,7 +419,7 @@ type ListSessionsRequest struct {
 
 func (x *ListSessionsRequest) Reset() {
 	*x = ListSessionsRequest{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[5]
+	mi := &file_runtime_v1_agent_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -322,7 +431,7 @@ func (x *ListSessionsRequest) String() string {
 func (*ListSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[5]
+	mi := &file_runtime_v1_agent_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -335,7 +444,7 @@ func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{5}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListSessionsRequest) GetUserId() string {
@@ -354,7 +463,7 @@ type ListSessionsResponse struct {
 
 func (x *ListSessionsResponse) Reset() {
 	*x = ListSessionsResponse{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[6]
+	mi := &file_runtime_v1_agent_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -366,7 +475,7 @@ func (x *ListSessionsResponse) String() string {
 func (*ListSessionsResponse) ProtoMessage() {}
 
 func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[6]
+	mi := &file_runtime_v1_agent_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -379,7 +488,7 @@ func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{6}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListSessionsResponse) GetSessions() []*Session {
@@ -401,7 +510,7 @@ type ChatRequest struct {
 
 func (x *ChatRequest) Reset() {
 	*x = ChatRequest{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[7]
+	mi := &file_runtime_v1_agent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -413,7 +522,7 @@ func (x *ChatRequest) String() string {
 func (*ChatRequest) ProtoMessage() {}
 
 func (x *ChatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[7]
+	mi := &file_runtime_v1_agent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -426,7 +535,7 @@ func (x *ChatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatRequest.ProtoReflect.Descriptor instead.
 func (*ChatRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{7}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ChatRequest) GetSessionId() string {
@@ -470,7 +579,7 @@ type Session struct {
 
 func (x *Session) Reset() {
 	*x = Session{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[8]
+	mi := &file_runtime_v1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -482,7 +591,7 @@ func (x *Session) String() string {
 func (*Session) ProtoMessage() {}
 
 func (x *Session) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[8]
+	mi := &file_runtime_v1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -495,7 +604,7 @@ func (x *Session) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Session.ProtoReflect.Descriptor instead.
 func (*Session) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{8}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Session) GetId() string {
@@ -551,7 +660,7 @@ type ChatResponse struct {
 
 func (x *ChatResponse) Reset() {
 	*x = ChatResponse{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[9]
+	mi := &file_runtime_v1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -563,7 +672,7 @@ func (x *ChatResponse) String() string {
 func (*ChatResponse) ProtoMessage() {}
 
 func (x *ChatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[9]
+	mi := &file_runtime_v1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -576,7 +685,7 @@ func (x *ChatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatResponse.ProtoReflect.Descriptor instead.
 func (*ChatResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{9}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ChatResponse) GetEvent() isChatResponse_Event {
@@ -674,7 +783,7 @@ type TextDelta struct {
 
 func (x *TextDelta) Reset() {
 	*x = TextDelta{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[10]
+	mi := &file_runtime_v1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -686,7 +795,7 @@ func (x *TextDelta) String() string {
 func (*TextDelta) ProtoMessage() {}
 
 func (x *TextDelta) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[10]
+	mi := &file_runtime_v1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -699,7 +808,7 @@ func (x *TextDelta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TextDelta.ProtoReflect.Descriptor instead.
 func (*TextDelta) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{10}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *TextDelta) GetDelta() string {
@@ -719,7 +828,7 @@ type ToolCall struct {
 
 func (x *ToolCall) Reset() {
 	*x = ToolCall{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[11]
+	mi := &file_runtime_v1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -731,7 +840,7 @@ func (x *ToolCall) String() string {
 func (*ToolCall) ProtoMessage() {}
 
 func (x *ToolCall) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[11]
+	mi := &file_runtime_v1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -744,7 +853,7 @@ func (x *ToolCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolCall.ProtoReflect.Descriptor instead.
 func (*ToolCall) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{11}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ToolCall) GetTool() string {
@@ -773,7 +882,7 @@ type ToolResult struct {
 
 func (x *ToolResult) Reset() {
 	*x = ToolResult{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[12]
+	mi := &file_runtime_v1_agent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -785,7 +894,7 @@ func (x *ToolResult) String() string {
 func (*ToolResult) ProtoMessage() {}
 
 func (x *ToolResult) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[12]
+	mi := &file_runtime_v1_agent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -798,7 +907,7 @@ func (x *ToolResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolResult.ProtoReflect.Descriptor instead.
 func (*ToolResult) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{12}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ToolResult) GetTool() string {
@@ -839,7 +948,7 @@ type Error struct {
 
 func (x *Error) Reset() {
 	*x = Error{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[13]
+	mi := &file_runtime_v1_agent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -851,7 +960,7 @@ func (x *Error) String() string {
 func (*Error) ProtoMessage() {}
 
 func (x *Error) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[13]
+	mi := &file_runtime_v1_agent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -864,7 +973,7 @@ func (x *Error) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Error.ProtoReflect.Descriptor instead.
 func (*Error) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{13}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Error) GetMessage() string {
@@ -891,7 +1000,7 @@ type Done struct {
 
 func (x *Done) Reset() {
 	*x = Done{}
-	mi := &file_runtime_v1_agent_proto_msgTypes[14]
+	mi := &file_runtime_v1_agent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -903,7 +1012,7 @@ func (x *Done) String() string {
 func (*Done) ProtoMessage() {}
 
 func (x *Done) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_v1_agent_proto_msgTypes[14]
+	mi := &file_runtime_v1_agent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -916,7 +1025,7 @@ func (x *Done) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Done.ProtoReflect.Descriptor instead.
 func (*Done) Descriptor() ([]byte, []int) {
-	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{14}
+	return file_runtime_v1_agent_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Done) GetInputTokens() int64 {
@@ -938,14 +1047,15 @@ var File_runtime_v1_agent_proto protoreflect.FileDescriptor
 const file_runtime_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"\x16runtime/v1/agent.proto\x12\n" +
-	"runtime.v1\"\xb2\x01\n" +
+	"runtime.v1\"\xdb\x01\n" +
 	"\x14CreateSessionRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12'\n" +
 	"\x03llm\x18\x02 \x01(\v2\x15.runtime.v1.LlmConfigR\x03llm\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x03 \x01(\tR\tsessionId\x12#\n" +
 	"\rsystem_prompt\x18\x04 \x01(\tR\fsystemPrompt\x12\x14\n" +
-	"\x05tools\x18\x05 \x03(\tR\x05tools\"z\n" +
+	"\x05tools\x18\x05 \x03(\tR\x05tools\x12'\n" +
+	"\x0fpermission_mode\x18\x06 \x01(\tR\x0epermissionMode\"z\n" +
 	"\tLlmConfig\x12\x17\n" +
 	"\aapi_key\x18\x01 \x01(\tR\x06apiKey\x12\x19\n" +
 	"\bbase_url\x18\x02 \x01(\tR\abaseUrl\x12\x14\n" +
@@ -953,7 +1063,13 @@ const file_runtime_v1_agent_proto_rawDesc = "" +
 	"\rthinking_mode\x18\x04 \x01(\tR\fthinkingMode\"6\n" +
 	"\x15CreateSessionResponse\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\"K\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\"~\n" +
+	"\x1bSetSessionPermissionRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12'\n" +
+	"\x0fpermission_mode\x18\x03 \x01(\tR\x0epermissionMode\"\x1e\n" +
+	"\x1cSetSessionPermissionResponse\"K\n" +
 	"\x11EndSessionRequest\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x17\n" +
@@ -1002,9 +1118,10 @@ const file_runtime_v1_agent_proto_rawDesc = "" +
 	"\tretryable\x18\x02 \x01(\bR\tretryable\"N\n" +
 	"\x04Done\x12!\n" +
 	"\finput_tokens\x18\x01 \x01(\x03R\vinputTokens\x12#\n" +
-	"\routput_tokens\x18\x02 \x01(\x03R\foutputTokens2\xc1\x02\n" +
+	"\routput_tokens\x18\x02 \x01(\x03R\foutputTokens2\xac\x03\n" +
 	"\fAgentService\x12T\n" +
-	"\rCreateSession\x12 .runtime.v1.CreateSessionRequest\x1a!.runtime.v1.CreateSessionResponse\x12K\n" +
+	"\rCreateSession\x12 .runtime.v1.CreateSessionRequest\x1a!.runtime.v1.CreateSessionResponse\x12i\n" +
+	"\x14SetSessionPermission\x12'.runtime.v1.SetSessionPermissionRequest\x1a(.runtime.v1.SetSessionPermissionResponse\x12K\n" +
 	"\n" +
 	"EndSession\x12\x1d.runtime.v1.EndSessionRequest\x1a\x1e.runtime.v1.EndSessionResponse\x12Q\n" +
 	"\fListSessions\x12\x1f.runtime.v1.ListSessionsRequest\x1a .runtime.v1.ListSessionsResponse\x12;\n" +
@@ -1022,42 +1139,46 @@ func file_runtime_v1_agent_proto_rawDescGZIP() []byte {
 	return file_runtime_v1_agent_proto_rawDescData
 }
 
-var file_runtime_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_runtime_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_runtime_v1_agent_proto_goTypes = []any{
-	(*CreateSessionRequest)(nil),  // 0: runtime.v1.CreateSessionRequest
-	(*LlmConfig)(nil),             // 1: runtime.v1.LlmConfig
-	(*CreateSessionResponse)(nil), // 2: runtime.v1.CreateSessionResponse
-	(*EndSessionRequest)(nil),     // 3: runtime.v1.EndSessionRequest
-	(*EndSessionResponse)(nil),    // 4: runtime.v1.EndSessionResponse
-	(*ListSessionsRequest)(nil),   // 5: runtime.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),  // 6: runtime.v1.ListSessionsResponse
-	(*ChatRequest)(nil),           // 7: runtime.v1.ChatRequest
-	(*Session)(nil),               // 8: runtime.v1.Session
-	(*ChatResponse)(nil),          // 9: runtime.v1.ChatResponse
-	(*TextDelta)(nil),             // 10: runtime.v1.TextDelta
-	(*ToolCall)(nil),              // 11: runtime.v1.ToolCall
-	(*ToolResult)(nil),            // 12: runtime.v1.ToolResult
-	(*Error)(nil),                 // 13: runtime.v1.Error
-	(*Done)(nil),                  // 14: runtime.v1.Done
+	(*CreateSessionRequest)(nil),         // 0: runtime.v1.CreateSessionRequest
+	(*LlmConfig)(nil),                    // 1: runtime.v1.LlmConfig
+	(*CreateSessionResponse)(nil),        // 2: runtime.v1.CreateSessionResponse
+	(*SetSessionPermissionRequest)(nil),  // 3: runtime.v1.SetSessionPermissionRequest
+	(*SetSessionPermissionResponse)(nil), // 4: runtime.v1.SetSessionPermissionResponse
+	(*EndSessionRequest)(nil),            // 5: runtime.v1.EndSessionRequest
+	(*EndSessionResponse)(nil),           // 6: runtime.v1.EndSessionResponse
+	(*ListSessionsRequest)(nil),          // 7: runtime.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),         // 8: runtime.v1.ListSessionsResponse
+	(*ChatRequest)(nil),                  // 9: runtime.v1.ChatRequest
+	(*Session)(nil),                      // 10: runtime.v1.Session
+	(*ChatResponse)(nil),                 // 11: runtime.v1.ChatResponse
+	(*TextDelta)(nil),                    // 12: runtime.v1.TextDelta
+	(*ToolCall)(nil),                     // 13: runtime.v1.ToolCall
+	(*ToolResult)(nil),                   // 14: runtime.v1.ToolResult
+	(*Error)(nil),                        // 15: runtime.v1.Error
+	(*Done)(nil),                         // 16: runtime.v1.Done
 }
 var file_runtime_v1_agent_proto_depIdxs = []int32{
 	1,  // 0: runtime.v1.CreateSessionRequest.llm:type_name -> runtime.v1.LlmConfig
-	8,  // 1: runtime.v1.ListSessionsResponse.sessions:type_name -> runtime.v1.Session
-	10, // 2: runtime.v1.ChatResponse.text_delta:type_name -> runtime.v1.TextDelta
-	11, // 3: runtime.v1.ChatResponse.tool_call:type_name -> runtime.v1.ToolCall
-	12, // 4: runtime.v1.ChatResponse.tool_result:type_name -> runtime.v1.ToolResult
-	13, // 5: runtime.v1.ChatResponse.error:type_name -> runtime.v1.Error
-	14, // 6: runtime.v1.ChatResponse.done:type_name -> runtime.v1.Done
+	10, // 1: runtime.v1.ListSessionsResponse.sessions:type_name -> runtime.v1.Session
+	12, // 2: runtime.v1.ChatResponse.text_delta:type_name -> runtime.v1.TextDelta
+	13, // 3: runtime.v1.ChatResponse.tool_call:type_name -> runtime.v1.ToolCall
+	14, // 4: runtime.v1.ChatResponse.tool_result:type_name -> runtime.v1.ToolResult
+	15, // 5: runtime.v1.ChatResponse.error:type_name -> runtime.v1.Error
+	16, // 6: runtime.v1.ChatResponse.done:type_name -> runtime.v1.Done
 	0,  // 7: runtime.v1.AgentService.CreateSession:input_type -> runtime.v1.CreateSessionRequest
-	3,  // 8: runtime.v1.AgentService.EndSession:input_type -> runtime.v1.EndSessionRequest
-	5,  // 9: runtime.v1.AgentService.ListSessions:input_type -> runtime.v1.ListSessionsRequest
-	7,  // 10: runtime.v1.AgentService.Chat:input_type -> runtime.v1.ChatRequest
-	2,  // 11: runtime.v1.AgentService.CreateSession:output_type -> runtime.v1.CreateSessionResponse
-	4,  // 12: runtime.v1.AgentService.EndSession:output_type -> runtime.v1.EndSessionResponse
-	6,  // 13: runtime.v1.AgentService.ListSessions:output_type -> runtime.v1.ListSessionsResponse
-	9,  // 14: runtime.v1.AgentService.Chat:output_type -> runtime.v1.ChatResponse
-	11, // [11:15] is the sub-list for method output_type
-	7,  // [7:11] is the sub-list for method input_type
+	3,  // 8: runtime.v1.AgentService.SetSessionPermission:input_type -> runtime.v1.SetSessionPermissionRequest
+	5,  // 9: runtime.v1.AgentService.EndSession:input_type -> runtime.v1.EndSessionRequest
+	7,  // 10: runtime.v1.AgentService.ListSessions:input_type -> runtime.v1.ListSessionsRequest
+	9,  // 11: runtime.v1.AgentService.Chat:input_type -> runtime.v1.ChatRequest
+	2,  // 12: runtime.v1.AgentService.CreateSession:output_type -> runtime.v1.CreateSessionResponse
+	4,  // 13: runtime.v1.AgentService.SetSessionPermission:output_type -> runtime.v1.SetSessionPermissionResponse
+	6,  // 14: runtime.v1.AgentService.EndSession:output_type -> runtime.v1.EndSessionResponse
+	8,  // 15: runtime.v1.AgentService.ListSessions:output_type -> runtime.v1.ListSessionsResponse
+	11, // 16: runtime.v1.AgentService.Chat:output_type -> runtime.v1.ChatResponse
+	12, // [12:17] is the sub-list for method output_type
+	7,  // [7:12] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
 	7,  // [7:7] is the sub-list for extension extendee
 	0,  // [0:7] is the sub-list for field type_name
@@ -1068,7 +1189,7 @@ func file_runtime_v1_agent_proto_init() {
 	if File_runtime_v1_agent_proto != nil {
 		return
 	}
-	file_runtime_v1_agent_proto_msgTypes[9].OneofWrappers = []any{
+	file_runtime_v1_agent_proto_msgTypes[11].OneofWrappers = []any{
 		(*ChatResponse_TextDelta)(nil),
 		(*ChatResponse_ToolCall)(nil),
 		(*ChatResponse_ToolResult)(nil),
@@ -1081,7 +1202,7 @@ func file_runtime_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_runtime_v1_agent_proto_rawDesc), len(file_runtime_v1_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

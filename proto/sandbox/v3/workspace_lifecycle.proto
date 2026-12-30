@@ -213,6 +213,7 @@ message ExecuteWorkspaceToolRequest {
   string task_id = 2;
   string lease_token = 3;
   int64 timeout_seconds = 4;
+  string permission_mode = 9; // read-only | workspace-write; empty = workspace-write
   oneof tool {
     ReadTool read = 5;
     WriteTool write = 6;

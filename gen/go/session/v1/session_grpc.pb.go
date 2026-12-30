@@ -27,6 +27,7 @@ const (
 	SessionService_AppendTurn_FullMethodName    = "/session.v1.SessionService/AppendTurn"
 	SessionService_GetTranscript_FullMethodName = "/session.v1.SessionService/GetTranscript"
 	SessionService_SetTitle_FullMethodName      = "/session.v1.SessionService/SetTitle"
+	SessionService_SetPermission_FullMethodName = "/session.v1.SessionService/SetPermission"
 )
 
 // SessionServiceClient is the client API for SessionService service.
@@ -48,6 +49,7 @@ type SessionServiceClient interface {
 	AppendTurn(ctx context.Context, in *AppendTurnRequest, opts ...grpc.CallOption) (*AppendTurnResponse, error)
 	GetTranscript(ctx context.Context, in *GetTranscriptRequest, opts ...grpc.CallOption) (*GetTranscriptResponse, error)
 	SetTitle(ctx context.Context, in *SetTitleRequest, opts ...grpc.CallOption) (*SetTitleResponse, error)
+	SetPermission(ctx context.Context, in *SetPermissionRequest, opts ...grpc.CallOption) (*SetPermissionResponse, error)
 }
 
 type sessionServiceClient struct {
@@ -138,6 +140,16 @@ func (c *sessionServiceClient) SetTitle(ctx context.Context, in *SetTitleRequest
 	return out, nil
 }
 
+func (c *sessionServiceClient) SetPermission(ctx context.Context, in *SetPermissionRequest, opts ...grpc.CallOption) (*SetPermissionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetPermissionResponse)
+	err := c.cc.Invoke(ctx, SessionService_SetPermission_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SessionServiceServer is the server API for SessionService service.
 // All implementations must embed UnimplementedSessionServiceServer
 // for forward compatibility.
@@ -157,6 +169,7 @@ type SessionServiceServer interface {
 	AppendTurn(context.Context, *AppendTurnRequest) (*AppendTurnResponse, error)
 	GetTranscript(context.Context, *GetTranscriptRequest) (*GetTranscriptResponse, error)
 	SetTitle(context.Context, *SetTitleRequest) (*SetTitleResponse, error)
+	SetPermission(context.Context, *SetPermissionRequest) (*SetPermissionResponse, error)
 	mustEmbedUnimplementedSessionServiceServer()
 }
 
@@ -190,6 +203,9 @@ func (UnimplementedSessionServiceServer) GetTranscript(context.Context, *GetTran
 }
 func (UnimplementedSessionServiceServer) SetTitle(context.Context, *SetTitleRequest) (*SetTitleResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetTitle not implemented")
+}
+func (UnimplementedSessionServiceServer) SetPermission(context.Context, *SetPermissionRequest) (*SetPermissionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetPermission not implemented")
 }
 func (UnimplementedSessionServiceServer) mustEmbedUnimplementedSessionServiceServer() {}
 func (UnimplementedSessionServiceServer) testEmbeddedByValue()                        {}
@@ -356,6 +372,24 @@ func _SessionService_SetTitle_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SessionService_SetPermission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPermissionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionServiceServer).SetPermission(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SessionService_SetPermission_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionServiceServer).SetPermission(ctx, req.(*SetPermissionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SessionService_ServiceDesc is the grpc.ServiceDesc for SessionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -394,6 +428,10 @@ var SessionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetTitle",
 			Handler:    _SessionService_SetTitle_Handler,
+		},
+		{
+			MethodName: "SetPermission",
+			Handler:    _SessionService_SetPermission_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

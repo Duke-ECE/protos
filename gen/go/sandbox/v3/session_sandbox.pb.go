@@ -179,6 +179,7 @@ type ExecuteToolRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	SessionId      string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
 	TimeoutSeconds int64                  `protobuf:"varint,2,opt,name=timeout_seconds,json=timeoutSeconds,proto3" json:"timeout_seconds,omitempty"` // manager caps this value
+	PermissionMode string                 `protobuf:"bytes,7,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"`  // read-only | workspace-write; empty = workspace-write
 	// Types that are valid to be assigned to Tool:
 	//
 	//	*ExecuteToolRequest_Read
@@ -232,6 +233,13 @@ func (x *ExecuteToolRequest) GetTimeoutSeconds() int64 {
 		return x.TimeoutSeconds
 	}
 	return 0
+}
+
+func (x *ExecuteToolRequest) GetPermissionMode() string {
+	if x != nil {
+		return x.PermissionMode
+	}
+	return ""
 }
 
 func (x *ExecuteToolRequest) GetTool() isExecuteToolRequest_Tool {
@@ -1112,11 +1120,12 @@ const file_sandbox_v3_session_sandbox_proto_rawDesc = "" +
 	"\n" +
 	"profile_id\x18\x02 \x01(\tR\tprofileId\"U\n" +
 	"\x1cEnsureSessionSandboxResponse\x125\n" +
-	"\x05state\x18\x01 \x01(\x0e2\x1f.sandbox.v3.SessionSandboxStateR\x05state\"\x97\x02\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1f.sandbox.v3.SessionSandboxStateR\x05state\"\xc0\x02\n" +
 	"\x12ExecuteToolRequest\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12'\n" +
-	"\x0ftimeout_seconds\x18\x02 \x01(\x03R\x0etimeoutSeconds\x12*\n" +
+	"\x0ftimeout_seconds\x18\x02 \x01(\x03R\x0etimeoutSeconds\x12'\n" +
+	"\x0fpermission_mode\x18\a \x01(\tR\x0epermissionMode\x12*\n" +
 	"\x04read\x18\x03 \x01(\v2\x14.sandbox.v3.ReadToolH\x00R\x04read\x12-\n" +
 	"\x05write\x18\x04 \x01(\v2\x15.sandbox.v3.WriteToolH\x00R\x05write\x12*\n" +
 	"\x04edit\x18\x05 \x01(\v2\x14.sandbox.v3.EditToolH\x00R\x04edit\x12*\n" +

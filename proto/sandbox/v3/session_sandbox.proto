@@ -28,6 +28,7 @@ message EnsureSessionSandboxResponse {
 message ExecuteToolRequest {
   string session_id = 1;
   int64 timeout_seconds = 2; // manager caps this value
+  string permission_mode = 7; // read-only | workspace-write; empty = workspace-write
   oneof tool {
     ReadTool read = 3;
     WriteTool write = 4;

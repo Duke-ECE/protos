@@ -1504,6 +1504,7 @@ type ExecuteWorkspaceToolRequest struct {
 	TaskId         string                 `protobuf:"bytes,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
 	LeaseToken     string                 `protobuf:"bytes,3,opt,name=lease_token,json=leaseToken,proto3" json:"lease_token,omitempty"`
 	TimeoutSeconds int64                  `protobuf:"varint,4,opt,name=timeout_seconds,json=timeoutSeconds,proto3" json:"timeout_seconds,omitempty"`
+	PermissionMode string                 `protobuf:"bytes,9,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write; empty = workspace-write
 	// Types that are valid to be assigned to Tool:
 	//
 	//	*ExecuteWorkspaceToolRequest_Read
@@ -1571,6 +1572,13 @@ func (x *ExecuteWorkspaceToolRequest) GetTimeoutSeconds() int64 {
 		return x.TimeoutSeconds
 	}
 	return 0
+}
+
+func (x *ExecuteWorkspaceToolRequest) GetPermissionMode() string {
+	if x != nil {
+		return x.PermissionMode
+	}
+	return ""
 }
 
 func (x *ExecuteWorkspaceToolRequest) GetTool() isExecuteWorkspaceToolRequest_Tool {
@@ -3255,13 +3263,14 @@ const file_sandbox_v3_workspace_lifecycle_proto_rawDesc = "" +
 	"\atask_id\x18\x02 \x01(\tR\x06taskId\x12\x1f\n" +
 	"\vlease_token\x18\x03 \x01(\tR\n" +
 	"leaseToken\"\x1a\n" +
-	"\x18EndWorkspaceTaskResponse\"\xed\x02\n" +
+	"\x18EndWorkspaceTaskResponse\"\x96\x03\n" +
 	"\x1bExecuteWorkspaceToolRequest\x120\n" +
 	"\x05scope\x18\x01 \x01(\v2\x1a.sandbox.v3.WorkspaceScopeR\x05scope\x12\x17\n" +
 	"\atask_id\x18\x02 \x01(\tR\x06taskId\x12\x1f\n" +
 	"\vlease_token\x18\x03 \x01(\tR\n" +
 	"leaseToken\x12'\n" +
-	"\x0ftimeout_seconds\x18\x04 \x01(\x03R\x0etimeoutSeconds\x12*\n" +
+	"\x0ftimeout_seconds\x18\x04 \x01(\x03R\x0etimeoutSeconds\x12'\n" +
+	"\x0fpermission_mode\x18\t \x01(\tR\x0epermissionMode\x12*\n" +
 	"\x04read\x18\x05 \x01(\v2\x14.sandbox.v3.ReadToolH\x00R\x04read\x12-\n" +
 	"\x05write\x18\x06 \x01(\v2\x15.sandbox.v3.WriteToolH\x00R\x05write\x12*\n" +
 	"\x04edit\x18\a \x01(\v2\x14.sandbox.v3.EditToolH\x00R\x04edit\x12*\n" +

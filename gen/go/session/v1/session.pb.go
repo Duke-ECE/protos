@@ -22,13 +22,14 @@ const (
 )
 
 type CreateSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                   // required; becomes the session owner
-	LlmModel      string                 `protobuf:"bytes,2,opt,name=llm_model,json=llmModel,proto3" json:"llm_model,omitempty"`             // informational, for display in the console
-	AgentId       string                 `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`                // optional; the agent template this session runs
-	ThinkingMode  string                 `protobuf:"bytes,4,opt,name=thinking_mode,json=thinkingMode,proto3" json:"thinking_mode,omitempty"` // resolved mode frozen at admission; empty = legacy default
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	UserId         string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                         // required; becomes the session owner
+	LlmModel       string                 `protobuf:"bytes,2,opt,name=llm_model,json=llmModel,proto3" json:"llm_model,omitempty"`                   // informational, for display in the console
+	AgentId        string                 `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`                      // optional; the agent template this session runs
+	ThinkingMode   string                 `protobuf:"bytes,4,opt,name=thinking_mode,json=thinkingMode,proto3" json:"thinking_mode,omitempty"`       // resolved mode frozen at admission; empty = legacy default
+	PermissionMode string                 `protobuf:"bytes,5,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write; empty = workspace-write
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateSessionRequest) Reset() {
@@ -85,6 +86,13 @@ func (x *CreateSessionRequest) GetAgentId() string {
 func (x *CreateSessionRequest) GetThinkingMode() string {
 	if x != nil {
 		return x.ThinkingMode
+	}
+	return ""
+}
+
+func (x *CreateSessionRequest) GetPermissionMode() string {
+	if x != nil {
+		return x.PermissionMode
 	}
 	return ""
 }
@@ -854,25 +862,133 @@ func (x *SetTitleResponse) GetSession() *Session {
 	return nil
 }
 
-type Session struct {
+// SetPermission switches the session's file-access mode. The owner passes
+// user_id; a service-token caller may also use it. Ended sessions refuse the
+// switch because they can no longer accept turns.
+type SetPermissionRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SessionId      string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	PermissionMode string                 `protobuf:"bytes,2,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write
+	UserId         string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`                         // owner path; empty requires a service token
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SetPermissionRequest) Reset() {
+	*x = SetPermissionRequest{}
+	mi := &file_session_v1_session_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPermissionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPermissionRequest) ProtoMessage() {}
+
+func (x *SetPermissionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_session_v1_session_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPermissionRequest.ProtoReflect.Descriptor instead.
+func (*SetPermissionRequest) Descriptor() ([]byte, []int) {
+	return file_session_v1_session_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *SetPermissionRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *SetPermissionRequest) GetPermissionMode() string {
+	if x != nil {
+		return x.PermissionMode
+	}
+	return ""
+}
+
+func (x *SetPermissionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type SetPermissionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"` // "active" | "ended"
-	LlmModel      string                 `protobuf:"bytes,4,opt,name=llm_model,json=llmModel,proto3" json:"llm_model,omitempty"`
-	CreatedAt     string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`           // RFC 3339
-	LastActive    string                 `protobuf:"bytes,6,opt,name=last_active,json=lastActive,proto3" json:"last_active,omitempty"`        // RFC 3339
-	EndedAt       string                 `protobuf:"bytes,7,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`                 // RFC 3339, empty unless ended
-	Title         string                 `protobuf:"bytes,8,opt,name=title,proto3" json:"title,omitempty"`                                    // optional display title
-	AgentId       string                 `protobuf:"bytes,9,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`                 // optional; the agent template this session runs
-	ThinkingMode  string                 `protobuf:"bytes,10,opt,name=thinking_mode,json=thinkingMode,proto3" json:"thinking_mode,omitempty"` // frozen effective mode; empty for legacy sessions
+	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *SetPermissionResponse) Reset() {
+	*x = SetPermissionResponse{}
+	mi := &file_session_v1_session_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPermissionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPermissionResponse) ProtoMessage() {}
+
+func (x *SetPermissionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_session_v1_session_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPermissionResponse.ProtoReflect.Descriptor instead.
+func (*SetPermissionResponse) Descriptor() ([]byte, []int) {
+	return file_session_v1_session_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *SetPermissionResponse) GetSession() *Session {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
+type Session struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId         string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Status         string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"` // "active" | "ended"
+	LlmModel       string                 `protobuf:"bytes,4,opt,name=llm_model,json=llmModel,proto3" json:"llm_model,omitempty"`
+	CreatedAt      string                 `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`                 // RFC 3339
+	LastActive     string                 `protobuf:"bytes,6,opt,name=last_active,json=lastActive,proto3" json:"last_active,omitempty"`              // RFC 3339
+	EndedAt        string                 `protobuf:"bytes,7,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`                       // RFC 3339, empty unless ended
+	Title          string                 `protobuf:"bytes,8,opt,name=title,proto3" json:"title,omitempty"`                                          // optional display title
+	AgentId        string                 `protobuf:"bytes,9,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`                       // optional; the agent template this session runs
+	ThinkingMode   string                 `protobuf:"bytes,10,opt,name=thinking_mode,json=thinkingMode,proto3" json:"thinking_mode,omitempty"`       // frozen effective mode; empty for legacy sessions
+	PermissionMode string                 `protobuf:"bytes,11,opt,name=permission_mode,json=permissionMode,proto3" json:"permission_mode,omitempty"` // read-only | workspace-write; empty for legacy sessions
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
 func (x *Session) Reset() {
 	*x = Session{}
-	mi := &file_session_v1_session_proto_msgTypes[16]
+	mi := &file_session_v1_session_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -884,7 +1000,7 @@ func (x *Session) String() string {
 func (*Session) ProtoMessage() {}
 
 func (x *Session) ProtoReflect() protoreflect.Message {
-	mi := &file_session_v1_session_proto_msgTypes[16]
+	mi := &file_session_v1_session_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -897,7 +1013,7 @@ func (x *Session) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Session.ProtoReflect.Descriptor instead.
 func (*Session) Descriptor() ([]byte, []int) {
-	return file_session_v1_session_proto_rawDescGZIP(), []int{16}
+	return file_session_v1_session_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *Session) GetId() string {
@@ -970,6 +1086,13 @@ func (x *Session) GetThinkingMode() string {
 	return ""
 }
 
+func (x *Session) GetPermissionMode() string {
+	if x != nil {
+		return x.PermissionMode
+	}
+	return ""
+}
+
 type TurnMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Seq   int32                  `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`
@@ -986,7 +1109,7 @@ type TurnMessage struct {
 
 func (x *TurnMessage) Reset() {
 	*x = TurnMessage{}
-	mi := &file_session_v1_session_proto_msgTypes[17]
+	mi := &file_session_v1_session_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -998,7 +1121,7 @@ func (x *TurnMessage) String() string {
 func (*TurnMessage) ProtoMessage() {}
 
 func (x *TurnMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_session_v1_session_proto_msgTypes[17]
+	mi := &file_session_v1_session_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1011,7 +1134,7 @@ func (x *TurnMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnMessage.ProtoReflect.Descriptor instead.
 func (*TurnMessage) Descriptor() ([]byte, []int) {
-	return file_session_v1_session_proto_rawDescGZIP(), []int{17}
+	return file_session_v1_session_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *TurnMessage) GetSeq() int32 {
@@ -1047,12 +1170,13 @@ var File_session_v1_session_proto protoreflect.FileDescriptor
 const file_session_v1_session_proto_rawDesc = "" +
 	"\n" +
 	"\x18session/v1/session.proto\x12\n" +
-	"session.v1\"\x8c\x01\n" +
+	"session.v1\"\xb5\x01\n" +
 	"\x14CreateSessionRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tllm_model\x18\x02 \x01(\tR\bllmModel\x12\x19\n" +
 	"\bagent_id\x18\x03 \x01(\tR\aagentId\x12#\n" +
-	"\rthinking_mode\x18\x04 \x01(\tR\fthinkingMode\"F\n" +
+	"\rthinking_mode\x18\x04 \x01(\tR\fthinkingMode\x12'\n" +
+	"\x0fpermission_mode\x18\x05 \x01(\tR\x0epermissionMode\"F\n" +
 	"\x15CreateSessionResponse\x12-\n" +
 	"\asession\x18\x01 \x01(\v2\x13.session.v1.SessionR\asession\"K\n" +
 	"\x11GetSessionRequest\x12\x1d\n" +
@@ -1100,7 +1224,14 @@ const file_session_v1_session_proto_rawDesc = "" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x17\n" +
 	"\auser_id\x18\x03 \x01(\tR\x06userId\"A\n" +
 	"\x10SetTitleResponse\x12-\n" +
-	"\asession\x18\x01 \x01(\v2\x13.session.v1.SessionR\asession\"\x98\x02\n" +
+	"\asession\x18\x01 \x01(\v2\x13.session.v1.SessionR\asession\"w\n" +
+	"\x14SetPermissionRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12'\n" +
+	"\x0fpermission_mode\x18\x02 \x01(\tR\x0epermissionMode\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\"F\n" +
+	"\x15SetPermissionResponse\x12-\n" +
+	"\asession\x18\x01 \x01(\v2\x13.session.v1.SessionR\asession\"\xc1\x02\n" +
 	"\aSession\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x16\n" +
@@ -1114,13 +1245,14 @@ const file_session_v1_session_proto_rawDesc = "" +
 	"\x05title\x18\b \x01(\tR\x05title\x12\x19\n" +
 	"\bagent_id\x18\t \x01(\tR\aagentId\x12#\n" +
 	"\rthinking_mode\x18\n" +
-	" \x01(\tR\fthinkingMode\"u\n" +
+	" \x01(\tR\fthinkingMode\x12'\n" +
+	"\x0fpermission_mode\x18\v \x01(\tR\x0epermissionMode\"u\n" +
 	"\vTurnMessage\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\x05R\x03seq\x12\x12\n" +
 	"\x04role\x18\x02 \x01(\tR\x04role\x12!\n" +
 	"\fcontent_json\x18\x03 \x01(\tR\vcontentJson\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\tR\tcreatedAt2\x93\x05\n" +
+	"created_at\x18\x04 \x01(\tR\tcreatedAt2\xe9\x05\n" +
 	"\x0eSessionService\x12T\n" +
 	"\rCreateSession\x12 .session.v1.CreateSessionRequest\x1a!.session.v1.CreateSessionResponse\x12K\n" +
 	"\n" +
@@ -1132,7 +1264,8 @@ const file_session_v1_session_proto_rawDesc = "" +
 	"\n" +
 	"AppendTurn\x12\x1d.session.v1.AppendTurnRequest\x1a\x1e.session.v1.AppendTurnResponse\x12T\n" +
 	"\rGetTranscript\x12 .session.v1.GetTranscriptRequest\x1a!.session.v1.GetTranscriptResponse\x12E\n" +
-	"\bSetTitle\x12\x1b.session.v1.SetTitleRequest\x1a\x1c.session.v1.SetTitleResponseB1Z/github.com/Duke-ECE/protos/gen/go/session/v1;v1b\x06proto3"
+	"\bSetTitle\x12\x1b.session.v1.SetTitleRequest\x1a\x1c.session.v1.SetTitleResponse\x12T\n" +
+	"\rSetPermission\x12 .session.v1.SetPermissionRequest\x1a!.session.v1.SetPermissionResponseB1Z/github.com/Duke-ECE/protos/gen/go/session/v1;v1b\x06proto3"
 
 var (
 	file_session_v1_session_proto_rawDescOnce sync.Once
@@ -1146,7 +1279,7 @@ func file_session_v1_session_proto_rawDescGZIP() []byte {
 	return file_session_v1_session_proto_rawDescData
 }
 
-var file_session_v1_session_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_session_v1_session_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_session_v1_session_proto_goTypes = []any{
 	(*CreateSessionRequest)(nil),  // 0: session.v1.CreateSessionRequest
 	(*CreateSessionResponse)(nil), // 1: session.v1.CreateSessionResponse
@@ -1164,37 +1297,42 @@ var file_session_v1_session_proto_goTypes = []any{
 	(*GetTranscriptResponse)(nil), // 13: session.v1.GetTranscriptResponse
 	(*SetTitleRequest)(nil),       // 14: session.v1.SetTitleRequest
 	(*SetTitleResponse)(nil),      // 15: session.v1.SetTitleResponse
-	(*Session)(nil),               // 16: session.v1.Session
-	(*TurnMessage)(nil),           // 17: session.v1.TurnMessage
+	(*SetPermissionRequest)(nil),  // 16: session.v1.SetPermissionRequest
+	(*SetPermissionResponse)(nil), // 17: session.v1.SetPermissionResponse
+	(*Session)(nil),               // 18: session.v1.Session
+	(*TurnMessage)(nil),           // 19: session.v1.TurnMessage
 }
 var file_session_v1_session_proto_depIdxs = []int32{
-	16, // 0: session.v1.CreateSessionResponse.session:type_name -> session.v1.Session
-	16, // 1: session.v1.GetSessionResponse.session:type_name -> session.v1.Session
-	16, // 2: session.v1.ListSessionsResponse.sessions:type_name -> session.v1.Session
-	17, // 3: session.v1.AppendTurnRequest.messages:type_name -> session.v1.TurnMessage
-	17, // 4: session.v1.GetTranscriptResponse.messages:type_name -> session.v1.TurnMessage
-	16, // 5: session.v1.SetTitleResponse.session:type_name -> session.v1.Session
-	0,  // 6: session.v1.SessionService.CreateSession:input_type -> session.v1.CreateSessionRequest
-	2,  // 7: session.v1.SessionService.GetSession:input_type -> session.v1.GetSessionRequest
-	4,  // 8: session.v1.SessionService.ListSessions:input_type -> session.v1.ListSessionsRequest
-	6,  // 9: session.v1.SessionService.EndSession:input_type -> session.v1.EndSessionRequest
-	8,  // 10: session.v1.SessionService.DeleteSession:input_type -> session.v1.DeleteSessionRequest
-	10, // 11: session.v1.SessionService.AppendTurn:input_type -> session.v1.AppendTurnRequest
-	12, // 12: session.v1.SessionService.GetTranscript:input_type -> session.v1.GetTranscriptRequest
-	14, // 13: session.v1.SessionService.SetTitle:input_type -> session.v1.SetTitleRequest
-	1,  // 14: session.v1.SessionService.CreateSession:output_type -> session.v1.CreateSessionResponse
-	3,  // 15: session.v1.SessionService.GetSession:output_type -> session.v1.GetSessionResponse
-	5,  // 16: session.v1.SessionService.ListSessions:output_type -> session.v1.ListSessionsResponse
-	7,  // 17: session.v1.SessionService.EndSession:output_type -> session.v1.EndSessionResponse
-	9,  // 18: session.v1.SessionService.DeleteSession:output_type -> session.v1.DeleteSessionResponse
-	11, // 19: session.v1.SessionService.AppendTurn:output_type -> session.v1.AppendTurnResponse
-	13, // 20: session.v1.SessionService.GetTranscript:output_type -> session.v1.GetTranscriptResponse
-	15, // 21: session.v1.SessionService.SetTitle:output_type -> session.v1.SetTitleResponse
-	14, // [14:22] is the sub-list for method output_type
-	6,  // [6:14] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	18, // 0: session.v1.CreateSessionResponse.session:type_name -> session.v1.Session
+	18, // 1: session.v1.GetSessionResponse.session:type_name -> session.v1.Session
+	18, // 2: session.v1.ListSessionsResponse.sessions:type_name -> session.v1.Session
+	19, // 3: session.v1.AppendTurnRequest.messages:type_name -> session.v1.TurnMessage
+	19, // 4: session.v1.GetTranscriptResponse.messages:type_name -> session.v1.TurnMessage
+	18, // 5: session.v1.SetTitleResponse.session:type_name -> session.v1.Session
+	18, // 6: session.v1.SetPermissionResponse.session:type_name -> session.v1.Session
+	0,  // 7: session.v1.SessionService.CreateSession:input_type -> session.v1.CreateSessionRequest
+	2,  // 8: session.v1.SessionService.GetSession:input_type -> session.v1.GetSessionRequest
+	4,  // 9: session.v1.SessionService.ListSessions:input_type -> session.v1.ListSessionsRequest
+	6,  // 10: session.v1.SessionService.EndSession:input_type -> session.v1.EndSessionRequest
+	8,  // 11: session.v1.SessionService.DeleteSession:input_type -> session.v1.DeleteSessionRequest
+	10, // 12: session.v1.SessionService.AppendTurn:input_type -> session.v1.AppendTurnRequest
+	12, // 13: session.v1.SessionService.GetTranscript:input_type -> session.v1.GetTranscriptRequest
+	14, // 14: session.v1.SessionService.SetTitle:input_type -> session.v1.SetTitleRequest
+	16, // 15: session.v1.SessionService.SetPermission:input_type -> session.v1.SetPermissionRequest
+	1,  // 16: session.v1.SessionService.CreateSession:output_type -> session.v1.CreateSessionResponse
+	3,  // 17: session.v1.SessionService.GetSession:output_type -> session.v1.GetSessionResponse
+	5,  // 18: session.v1.SessionService.ListSessions:output_type -> session.v1.ListSessionsResponse
+	7,  // 19: session.v1.SessionService.EndSession:output_type -> session.v1.EndSessionResponse
+	9,  // 20: session.v1.SessionService.DeleteSession:output_type -> session.v1.DeleteSessionResponse
+	11, // 21: session.v1.SessionService.AppendTurn:output_type -> session.v1.AppendTurnResponse
+	13, // 22: session.v1.SessionService.GetTranscript:output_type -> session.v1.GetTranscriptResponse
+	15, // 23: session.v1.SessionService.SetTitle:output_type -> session.v1.SetTitleResponse
+	17, // 24: session.v1.SessionService.SetPermission:output_type -> session.v1.SetPermissionResponse
+	16, // [16:25] is the sub-list for method output_type
+	7,  // [7:16] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_session_v1_session_proto_init() }
@@ -1208,7 +1346,7 @@ func file_session_v1_session_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_session_v1_session_proto_rawDesc), len(file_session_v1_session_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
